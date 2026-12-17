@@ -1094,6 +1094,13 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
          <button class="btn btn-wa" onclick="waOut('out-editorial')"><i class="fa-brands fa-whatsapp"></i></button>
          <button class="btn btn-ok" onclick="arcOut('out-editorial','تفريغ+تحرير')"><i class="fa-solid fa-floppy-disk"></i> أرشفة</button>
         </div>
+        <div id="unified-notes-zone" style="display:none;margin-top:12px;background:linear-gradient(145deg,rgba(167,139,250,.16),rgba(59,130,246,.10));border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:14px">
+         <div style="font-size:13px;font-weight:800;color:#ddd6fe;margin-bottom:4px"><i class="fa-solid fa-comment-pen"></i> ملاحظات لإعادة الإنتاج</div>
+         <div style="font-size:11px;color:var(--t2);margin-bottom:8px">اكتب ملاحظاتك، وسيعيد DeskBot إنتاج النص بناءً عليها من المادة الخام نفسها دون إضافات خارجها.</div>
+         <textarea id="unified-notes" placeholder="مثال: ركّز على الرقم في الاستهلال... اختصر الفقرة الثالثة... غيّر زاوية العناوين..." style="min-height:76px;margin-bottom:8px;font-size:13px"></textarea>
+         <button class="btn" id="btn-unified-revise" style="width:100%;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none;min-height:44px" onclick="runUnifiedRevise()"><i class="fa-solid fa-rotate-right"></i> إعادة الإنتاج بناءً على الملاحظات</button>
+         <div id="stt-unified-revise" class="stt"></div>
+        </div>
        </div>
       </div>
       <div id="unified-headlines-card" class="card" style="display:none;margin-top:14px;margin-bottom:0;padding:18px">
@@ -1975,6 +1982,13 @@ function normalizeGeminiModel(model) {
 function geminiUrl(model) {
   return `${GEMINI_API_BASE}/models/${normalizeGeminiModel(model)}:generateContent`;
 }
+function fastGenerationConfig(model, maxOutputTokens = 2048) {
+  const mdl = normalizeGeminiModel(model);
+  return {
+    maxOutputTokens,
+    thinkingConfig: { thinkingLevel: mdl === 'gemini-3.8-flash' ? 'low' : 'minimal' }
+  };
+}
 
 function canRunTextModel(model) {
   return Boolean(S.key);
@@ -1988,7 +2002,7 @@ async function callTextProvider(prompt, model, options = {}) {
   const requested = normalizeGeminiModel(model || DEFAULT_FREE_MODEL);
   return options.search
     ? callGeminiWithFreeLiveNews(prompt, requested, options)
-    : callGeminiWithFallback(prompt, requested);
+    : callGeminiWithFallback(prompt, requested, options);
 }
 
 async function callArticleProvider(prompt, model) {
@@ -2194,12 +2208,12 @@ ${evidence}`;
 }
 
 
-async function callGemini(prompt, model) {
+async function callGemini(prompt, model, options = {}) {
   if (!S.key) { openSettings(); throw new Error('أدخل مفتاح Gemini API'); }
   const localCap = Number(window.DESK_APP?.localQuotaCap || 1500);
   if (S.req >= localCap) throw new Error(`تم بلوغ الحد المحلي الوقائي (${localCap} طلباً). تحقق من حصة Google الفعلية.`);
   const mdl = normalizeGeminiModel(model || window._geminiWorkingModel || DEFAULT_FREE_MODEL);
-  const genConfig = { maxOutputTokens: 8192 };
+  const genConfig = fastGenerationConfig(mdl, options.maxOutputTokens || 2048);
   const r = await fetchGemini(geminiUrl(mdl), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -2227,16 +2241,16 @@ function fallbackModels(requested) {
   return GEMINI_FALLBACK_MODELS.filter(candidate => candidate !== m);
 }
 
-async function callGeminiWithFallback(prompt, model) {
+async function callGeminiWithFallback(prompt, model, options = {}) {
   const requested = normalizeGeminiModel(model || DEFAULT_FREE_MODEL);
   try {
-    return { text: await callGemini(prompt, requested), model: requested, fallback: false };
+    return { text: await callGemini(prompt, requested, options), model: requested, fallback: false };
   } catch (error) {
     if (!shouldTryFallback(error, requested)) throw error;
     let lastError = error;
     for (const fallbackModel of fallbackModels(requested)) {
       try {
-        const text = await callGemini(prompt, fallbackModel);
+        const text = await callGemini(prompt, fallbackModel, options);
         return { text, model: fallbackModel, fallback: true, originalError: error };
       } catch (fallbackError) {
         lastError = fallbackError;
@@ -2253,7 +2267,7 @@ async function callGeminiPartsWithFallback(parts, model) {
     const r = await fetchGemini(geminiUrl(mdl), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: 8192 } })
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: fastGenerationConfig(mdl, 3072) })
     });
     const response = await readGeminiResponse(r);
     S.req++; storageSet('db12_req', S.req); updateQuota();
@@ -2402,7 +2416,7 @@ async function callGeminiAudio(prompt, base64Data, mimeType, model) {
           { inlineData: { mimeType: mimeType, data: base64Data } }
         ]
       }],
-      generationConfig: { maxOutputTokens: 8192 }
+      generationConfig: fastGenerationConfig(mdl, 3072)
     })
   });
   const { text } = await readGeminiResponse(r);
@@ -2665,8 +2679,8 @@ async function runUnifiedTranscription() {
   }
 }
 
-async function callUnifiedProvider(prompt, model) {
-  return callTextProvider(prompt, model, { task:'unified' });
+async function callUnifiedProvider(prompt, model, maxOutputTokens = 1800) {
+  return callTextProvider(prompt, model, { task:'unified', maxOutputTokens });
 }
 
 // ━━ نافذة الإنتاج الموحدة: كل زر ينفذ مهمة واحدة فقط ━━
@@ -2718,9 +2732,11 @@ async function runUnifiedTask(kind) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جاري العمل...'; }
 
   try {
-    const generated = await callUnifiedProvider(prompt, model);
+    const generated = await callUnifiedProvider(prompt, model, kind === 'article' ? 1800 * Number(document.getElementById('editor-article-count')?.value || 1) : 900);
     const result = generated.text.trim();
     if (out) out.innerHTML = renderMD ? renderMD(result) : result;
+    window._lastUnifiedResult = { kind, text: result, material };
+    const notesZone = document.getElementById('unified-notes-zone'); if (notesZone && kind === 'article') notesZone.style.display = 'block';
     autoArchive(result, config.archive);
     if (stt) { stt.className = 'stt ok'; stt.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>✅ اكتمل إعداد ' + config.label + ' عبر ' + providerLabel(generated) + '</span>'; setTimeout(() => { if (stt) stt.style.display = 'none'; }, 3000); }
     if (out) out.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -2733,12 +2749,41 @@ async function runUnifiedTask(kind) {
   }
 }
 
+async function runUnifiedRevise() {
+  const notes = (document.getElementById('unified-notes')?.value || '').trim();
+  const last = window._lastUnifiedResult;
+  if (!notes) return toast('أدخل ملاحظاتك أولاً', 'w');
+  if (!last?.text || !last?.material) return toast('أنتج النص أولاً ثم أضف الملاحظات', 'w');
+  const model = document.getElementById('editor-model')?.value || DEFAULT_FREE_MODEL;
+  if (!canRunTextModel(model)) { openSettings(); return; }
+  const btn = document.getElementById('btn-unified-revise');
+  const stt = document.getElementById('stt-unified-revise');
+  const out = document.getElementById('out-editorial');
+  const origHTML = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جارٍ إعادة الإنتاج...'; }
+  if (stt) { stt.className = 'stt loading'; stt.style.display = 'flex'; stt.innerHTML = '<div class="spin"></div><span>جارٍ تطبيق ملاحظاتك...</span>'; }
+  const prompt = HAMDI_EDITORIAL_PROMPT + '\n\n# المادة الخام\n' + last.material + '\n\n# النص المنتج السابق\n' + last.text + '\n\n# ملاحظات المحرر لإعادة الإنتاج\n' + notes + '\n\nطبّق الملاحظات بدقة، واعتمد على المادة الخام فقط دون أي إضافة أو اختراع أو اجتهاد، ثم أنتج النص الكامل من جديد وفق البرومبت أعلاه.';
+  try {
+    const generated = await callUnifiedProvider(prompt, model, 1800);
+    const result = generated.text.trim();
+    window._lastUnifiedResult = { ...last, text: result };
+    if (out) out.innerHTML = renderMD ? renderMD(result) : result;
+    autoArchive(result, 'مقال معدّل');
+    document.getElementById('unified-notes').value = '';
+    if (stt) { stt.className = 'stt ok'; stt.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>✅ تمت إعادة الإنتاج بناءً على ملاحظاتك</span>'; }
+  } catch (e) {
+    if (stt) { stt.className = 'stt err'; stt.style.display = 'flex'; stt.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>' + e.message + '</span>'; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = origHTML; }
+  }
+}
+
 function runUnifiedArticle() { return runUnifiedTask('article'); }
 function runUnifiedHeadlines() { return runUnifiedTask('headlines'); }
 function runUnifiedFlash() { return runUnifiedTask('flash'); }
 
 // ━━ تفريغ الملف الصوتي الكامل عبر مقاطع متتابعة وتجميع آمن ━━
-const AUDIO_CHUNK_SECONDS = 120;
+const AUDIO_CHUNK_SECONDS = 90;
 const AUDIO_CHUNK_OVERLAP_SECONDS = 2;
 const AUDIO_CHUNK_WAIT_MS = 650;
 
@@ -2747,11 +2792,12 @@ function audioWriteAscii(view, offset, value) {
 }
 
 function audioBufferToWavBlob(buffer, startSeconds, endSeconds) {
-  const channels = Math.max(1, Math.min(buffer.numberOfChannels || 1, 2));
-  const sampleRate = buffer.sampleRate;
-  const start = Math.max(0, Math.floor(startSeconds * sampleRate));
-  const end = Math.min(buffer.length, Math.ceil(endSeconds * sampleRate));
-  const frames = Math.max(1, end - start);
+  const channels = 1;
+  const sampleRate = 16000;
+  const sourceRate = buffer.sampleRate;
+  const start = Math.max(0, Math.floor(startSeconds * sourceRate));
+  const end = Math.min(buffer.length, Math.ceil(endSeconds * sourceRate));
+  const frames = Math.max(1, Math.round((end - start) * sampleRate / sourceRate));
   const bytesPerSample = 2;
   const blockAlign = channels * bytesPerSample;
   const arrayBuffer = new ArrayBuffer(44 + frames * blockAlign);
@@ -2769,15 +2815,16 @@ function audioBufferToWavBlob(buffer, startSeconds, endSeconds) {
   view.setUint16(34, 16, true);
   audioWriteAscii(view, 36, 'data');
   view.setUint32(40, frames * blockAlign, true);
-  const channelData = [];
-  for (let channel = 0; channel < channels; channel++) channelData.push(buffer.getChannelData(channel));
+  const sourceChannels = [];
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) sourceChannels.push(buffer.getChannelData(channel));
   let offset = 44;
   for (let frame = 0; frame < frames; frame++) {
-    for (let channel = 0; channel < channels; channel++) {
-      const sample = Math.max(-1, Math.min(1, channelData[channel][start + frame] || 0));
-      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
-      offset += 2;
-    }
+    const sourceFrame = Math.min(end - 1, start + Math.floor(frame * sourceRate / sampleRate));
+    let mixed = 0;
+    sourceChannels.forEach(data => { mixed += data[sourceFrame] || 0; });
+    const sample = Math.max(-1, Math.min(1, mixed / Math.max(1, sourceChannels.length)));
+    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    offset += 2;
   }
   return new Blob([arrayBuffer], { type: 'audio/wav' });
 }
@@ -2800,7 +2847,6 @@ async function buildFullAudioChunks(file) {
   const audioBuffer = await decodeAudioFile(file);
   const duration = Number(audioBuffer.duration || 0);
   if (!duration) throw new Error('تعذر معرفة مدة التسجيل الصوتي.');
-  if (duration <= AUDIO_CHUNK_SECONDS) return [{ blob: file, mimeType: file.type || 'audio/mpeg', start: 0, end: duration, index: 1, total: 1 }];
   const chunks = [];
   let start = 0;
   while (start < duration) {
@@ -2869,20 +2915,24 @@ async function runSpeechTranscription(file, options = {}) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جاري التفريغ الكامل...'; }
   try {
     const selectedModel = document.getElementById('editor-model')?.value || window._geminiWorkingModel || DEFAULT_FREE_MODEL;
-    const audioModel = selectedModel;
+    const audioModel = 'gemini-3.6-flash';
     const chunks = await buildFullAudioChunks(file);
-    const transcripts = [];
+    const transcripts = new Array(chunks.length);
     let usedFallback = false;
-    for (let i = 0; i < chunks.length; i++) {
-      const chunk = chunks[i];
-      if (stt) stt.innerHTML = '<div class="spin"></div><span>' + (options.label ? options.label + ' — ' : '') + 'جاري تفريغ المقطع ' + (i + 1) + ' من ' + chunks.length + '...</span>';
-      const base64 = await audioBlobToBase64(chunk.blob);
-      const prompt = `أنت مسؤول عن التفريغ الحرفي الكامل لتسجيل صوتي. هذا هو المقطع ${i + 1} من ${chunks.length}. فرّغ كل الكلام المسموع في هذا المقطع فقط، دون تلخيص أو حذف أو إعادة صياغة أو تعليق. حافظ على العربية التونسية والأسماء والأرقام والتكرار. لا تكتب عنواناً ولا مقدمة ولا عبارة مثل "إليك التفريغ". إذا بدأ المقطع أو انتهى وسط جملة، اكتب الكلام كما هو دون تخمين.`;
-      const generated = await callGeminiAudioWithFallback(prompt, base64, chunk.mimeType, audioModel);
-      transcripts.push(generated.text || '');
-      usedFallback = usedFallback || Boolean(generated.fallback);
-      if (i < chunks.length - 1) await sleepMs(AUDIO_CHUNK_WAIT_MS);
-    }
+    let nextChunk = 0;
+    const transcribeChunk = async () => {
+      while (nextChunk < chunks.length) {
+        const i = nextChunk++;
+        const chunk = chunks[i];
+        if (stt) stt.innerHTML = '<div class="spin"></div><span>' + (options.label ? options.label + ' — ' : '') + 'جاري تفريغ المقطع ' + (i + 1) + ' من ' + chunks.length + ' بسرعة...</span>';
+        const base64 = await audioBlobToBase64(chunk.blob);
+        const prompt = `فرّغ هذا التسجيل حرفيًا وكاملًا كما يُسمع، دون تلخيص أو حذف أو إعادة صياغة أو تعليق. حافظ على العربية التونسية والأسماء والأرقام والتكرار. لا تكتب عنوانًا ولا مقدمة. إذا بدأ الكلام أو انتهى وسط جملة، اكتبه كما هو دون تخمين.`;
+        const generated = await callGeminiAudioWithFallback(prompt, base64, chunk.mimeType, audioModel);
+        transcripts[i] = generated.text || '';
+        usedFallback = usedFallback || Boolean(generated.fallback);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, transcribeChunk));
     const transcribed = mergeTranscriptChunks(transcripts);
     if (!transcribed) throw new Error('لم يُكشف عن محتوى صوتي في التسجيل الكامل');
     if (!options.collectOnly) {
