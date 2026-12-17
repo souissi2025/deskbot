@@ -885,6 +885,20 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
 .home-more{width:100%;margin-top:10px;border:0;border-radius:11px;padding:11px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}
 @media(max-width:760px){.workflow-grid{grid-template-columns:1fr 1fr}.research-grid{grid-template-columns:1fr 1fr}.home-columns{grid-template-columns:1fr}.home-hero{padding:20px}}
 @media(max-width:430px){.research-grid{grid-template-columns:1fr}.workflow-grid button{padding:15px 11px}}
+
+/* Clean newsroom design */
+body{background:linear-gradient(180deg,#f8fafc,#eef2f7)!important;color:#172033!important}
+.sidebar,.card{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0!important;box-shadow:0 8px 24px rgba(15,23,42,.06)!important}
+.card-title,.tool-name,.stat-val{color:#0f172a!important}
+.card-sub,.tool-desc,.stat-lbl{color:#64748b!important}
+.nav-btn{color:#334155!important}.nav-btn.active{background:#0f2a5c!important;color:#fff!important}
+.home-hero{background:linear-gradient(135deg,#0f2a5c,#123f7b 62%,#b45309)!important;border:0!important}
+.workflow-grid button,.research-grid button{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+.workflow-grid button:nth-child(2),.workflow-grid button:nth-child(3),.workflow-grid button:nth-child(4),.research-grid button:nth-child(3n+2),.research-grid button:nth-child(3n){background:#fff!important}
+.workflow-grid i,.research-grid i{color:#b45309!important}
+.home-list-item{background:#f8fafc!important;border-color:#e2e8f0!important}
+textarea,select,input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
+#panel-editor .card{background:#fff!important}
 </style>
  </head>
  <body>
@@ -1960,8 +1974,8 @@ const PROMPTS = {
 
 // ── GEMINI API ──
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_FREE_MODEL = 'gemini-3.8-flash';
-const GEMINI_FREE_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+const DEFAULT_FREE_MODEL = 'gemini-3.6-flash';
+const GEMINI_FREE_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 const GEMINI_FALLBACK_MODELS = GEMINI_FREE_MODELS;
 
 function normalizeGeminiModel(model) {
@@ -2072,7 +2086,7 @@ async function fetchFreeText(url) {
   ];
   for (const proxy of proxies) {
     try {
-      const r = await fetch(proxy + encodeURIComponent(url), { signal: AbortSignal.timeout(12000), cache: 'no-store' });
+      const r = await fetch(proxy + encodeURIComponent(url), { signal: AbortSignal.timeout(5000), cache: 'no-store' });
       if (!r.ok) continue;
       const raw = proxy.includes('allorigins') ? (await r.json()).contents : await r.text();
       if (raw && raw.length > 30) return raw;
@@ -2174,8 +2188,8 @@ async function fetchFreeLiveNews(options = {}) {
     if (!key || seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 45);
-  return enrichLiveItems(items);
+  }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 25);
+  return items;
 }
 
 async function callGeminiWithFreeLiveNews(prompt, model, options = {}) {
@@ -2193,7 +2207,7 @@ async function callGeminiWithFreeLiveNews(prompt, model, options = {}) {
 اعتمد فقط على العناوين والمصادر والتواريخ والروابط التالية. لا تخترع خبرًا أو رقمًا أو تصريحًا أو رابطًا. لا تدّعِ أنك رصدت فيسبوك أو تيك توك أو يوتيوب مباشرة، ولا تخترع أعداد تفاعل أو مشاهدات. إذا كان المطلوب ترندًا، فاستنتجه فقط من تكرار الموضوع في مصادر متعددة وحداثة النشر، وسمّه «موضوعًا متكررًا في التغطية» لا ترند منصات. اذكر رابط كل مصدر تستعمله. إذا لم تكفِ المادة، قل ذلك صراحة.
 
 ${evidence}`;
-  const generated = await callGeminiWithFallback(guardedPrompt, model);
+  const generated = await callGeminiWithFallback(guardedPrompt, 'gemini-3.6-flash', { maxOutputTokens: 1400 });
   return { ...generated, grounded: true, liveItems: items.length };
 }
 
@@ -2204,15 +2218,39 @@ async function callGemini(prompt, model, options = {}) {
   if (S.req >= localCap) throw new Error(`تم بلوغ الحد المحلي الوقائي (${localCap} طلباً). تحقق من حصة Google الفعلية.`);
   const mdl = normalizeGeminiModel(model || window._geminiWorkingModel || DEFAULT_FREE_MODEL);
   const genConfig = fastGenerationConfig(mdl, options.maxOutputTokens || 2048);
-  const r = await fetchGemini(geminiUrl(mdl), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: genConfig
-    })
-  });
-  const { text } = await readGeminiResponse(r);
+  const requestBody = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: genConfig });
+  let text = '';
+  if (typeof options.onText === 'function') {
+    const streamUrl = geminiUrl(mdl).replace(':generateContent', ':streamGenerateContent?alt=sse');
+    const r = await fetchGemini(streamUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: requestBody }, 45000);
+    if (!r.ok || !r.body) { const failed = await readGeminiResponse(r); text = failed.text; }
+    else {
+      const reader = r.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if (!data || data === '[DONE]') continue;
+          try {
+            const payload = JSON.parse(data);
+            const chunk = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
+            if (chunk) { text += chunk; options.onText(text); }
+          } catch (_) {}
+        }
+      }
+      if (!text.trim()) throw new Error('لم يُرجع Gemini أي نص.');
+    }
+  } else {
+    const r = await fetchGemini(geminiUrl(mdl), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: requestBody });
+    text = (await readGeminiResponse(r)).text;
+  }
   S.req++;
   localStorage.setItem('db12_req', S.req);
   updateQuota();
@@ -2669,8 +2707,8 @@ async function runUnifiedTranscription() {
   }
 }
 
-async function callUnifiedProvider(prompt, model, maxOutputTokens = 1800) {
-  return callTextProvider(prompt, model, { task:'unified', maxOutputTokens });
+async function callUnifiedProvider(prompt, model, maxOutputTokens = 1500, onText) {
+  return callTextProvider(prompt, model, { task:'unified', maxOutputTokens, onText });
 }
 
 // ━━ نافذة الإنتاج الموحدة: كل زر ينفذ مهمة واحدة فقط ━━
@@ -2722,7 +2760,8 @@ async function runUnifiedTask(kind) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جاري العمل...'; }
 
   try {
-    const generated = await callUnifiedProvider(prompt, model, kind === 'article' ? 1800 * Number(document.getElementById('editor-article-count')?.value || 1) : 900);
+    const startedAt = Date.now();
+    const generated = await callUnifiedProvider(prompt, 'gemini-3.6-flash', kind === 'article' ? 1500 * Number(document.getElementById('editor-article-count')?.value || 1) : 800, partial => { if (out) out.innerHTML = renderMD ? renderMD(partial) : partial; });
     const result = generated.text.trim();
     if (out) out.innerHTML = renderMD ? renderMD(result) : result;
     window._lastUnifiedResult = { kind, text: result, material };
@@ -2754,7 +2793,7 @@ async function runUnifiedRevise() {
   if (stt) { stt.className = 'stt loading'; stt.style.display = 'flex'; stt.innerHTML = '<div class="spin"></div><span>جارٍ تطبيق ملاحظاتك...</span>'; }
   const prompt = HAMDI_EDITORIAL_PROMPT + '\n\n# المادة الخام\n' + last.material + '\n\n# النص المنتج السابق\n' + last.text + '\n\n# ملاحظات المحرر لإعادة الإنتاج\n' + notes + '\n\nطبّق الملاحظات بدقة، واعتمد على المادة الخام فقط دون أي إضافة أو اختراع أو اجتهاد، ثم أنتج النص الكامل من جديد وفق البرومبت أعلاه.';
   try {
-    const generated = await callUnifiedProvider(prompt, model, 1800);
+    const generated = await callUnifiedProvider(prompt, 'gemini-3.6-flash', 1500, partial => { if (out) out.innerHTML = renderMD ? renderMD(partial) : partial; });
     const result = generated.text.trim();
     window._lastUnifiedResult = { ...last, text: result };
     if (out) out.innerHTML = renderMD ? renderMD(result) : result;
