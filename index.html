@@ -869,7 +869,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
    <nav class="sidebar">
     <div class="sb-sec">التحرير</div>
     <button class="nav-btn active" data-panel="home"><i class="fa-solid fa-house"></i> الرئيسية</button>
-    <button class="nav-btn" data-panel="editor"><i class="fa-solid fa-microphone-lines"></i> تفريغ وتحرير</button>
+    <button class="nav-btn" data-panel="editor"><i class="fa-solid fa-microphone-lines"></i> من المادة الخام إلى النشر</button>
     <button class="nav-btn" data-panel="article"><i class="fa-solid fa-newspaper"></i> المقال الإخباري</button>
     <button class="nav-btn" data-panel="flash"><i class="fa-solid fa-bolt"></i> فلاش ديوان FM</button>
     <button class="nav-btn" data-panel="headlines"><i class="fa-solid fa-heading"></i> عناوين احترافية</button>
@@ -1000,7 +1000,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
         </div>
         <div>
          <div class="tool-name">الترند التونسي</div>
-         <div class="tool-desc">Google Search حي</div>
+         <div class="tool-desc">بحث حي مجاني</div>
         </div>
        </div>
        <div class="tool-btn" onclick="nav('compare')">
@@ -1021,7 +1021,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <div class="card-title">
        <i class="fa-solid fa-microphone-lines"></i> تفريغ وتحرير
       </div>
-      <div class="card-sub">تفريغ حرفي للمواد الصوتية والمرئية وتحريرها صحفياً وفق معايير وات وديوان FM</div>
+      <div class="card-sub">نافذة واحدة: أدخل التسجيل أو النص، ثم اختر بالزر ما تريد: تفريغ، مقال وعناوين، عناوين فقط، أو فلاش</div>
       <label>النص المراد تفريغه وتحريره</label> <textarea id="editor-input" placeholder="الصق هنا النص الحرفي أو أرفق ملفاً صوتياً / مرئياً للتفريغ التلقائي..."></textarea> <!-- منطقة المرفقات الصوتية/المرئية -->
       <div id="editor-attach-wrap" style="display:none;margin:-4px 0 10px 0">
        <div id="editor-attach-box" style="
@@ -1030,7 +1030,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
             color:var(--t2);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <i class="fa-solid fa-file-audio" style="color:#60a5fa;font-size:16px"></i> <span id="editor-file-name" style="flex:1;font-size:12px">لا يوجد ملف مرفق</span>
         <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="document.getElementById('editor-file-inp').click()"><i class="fa-solid fa-upload"></i> تغيير</button>
-        <button class="btn btn-danger" style="font-size:11px;padding:5px 10px" onclick="removeEditorFile()"><i class="fa-solid fa-xmark"></i></button>
+        <button class="btn btn-danger" style="font-size:11px;padding:5px 10px" onclick="clearUnifiedFiles()"><i class="fa-solid fa-xmark"></i></button>
        </div>
       </div>
       <!-- مشغّل الصوت — داسك الاخبار -->
@@ -1046,15 +1046,22 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       </div>
       <!-- زر إرفاق + input مخفي -->
       <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center">
-       <input type="file" id="editor-file-inp" accept="audio/*,video/*,.mp3,.mp4,.wav,.ogg,.m4a,.webm,.aac" style="display:none" onchange="handleEditorFile(this)">
-       <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px;color:#93c5fd;border-color:rgba(96,165,250,.35)" onclick="document.getElementById('editor-file-inp').click()"><i class="fa-solid fa-paperclip"></i> إرفاق ملف صوتي / مرئي</button>
-       <span style="font-size:10px;color:var(--t3)">MP3 · MP4 · WAV · AAC · M4A · التفريغ الكامل بالتقسيم التلقائي · الحد الأقصى: 100MB</span>
+       <input type="file" id="editor-file-inp" accept="audio/*,video/*,image/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.mp3,.mp4,.wav,.ogg,.m4a,.webm,.aac" multiple style="display:none" onchange="handleUnifiedFiles(this)">
+       <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px;color:#93c5fd;border-color:rgba(96,165,250,.35)" onclick="document.getElementById('editor-file-inp').click()"><i class="fa-solid fa-paperclip"></i> إرفاق ملفات متعددة</button>
+       <button class="btn btn-ghost" id="btn-direct-record" style="font-size:12px;padding:7px 14px;color:#fca5a5;border-color:rgba(248,113,113,.4)" onclick="toggleDirectRecording()"><i class="fa-solid fa-circle"></i> تسجيل مباشر</button>
+       <span id="direct-record-status" style="font-size:11px;color:var(--t3)"></span>
+       <span style="font-size:10px;color:var(--t3)">تسجيلات · فيديو · PDF · صور بيان · نصوص — حتى 12 ملفاً، 100MB لكل ملف</span>
+       <div id="unified-files-list" style="display:none;width:100%;margin-top:8px"></div>
       </div>
       <input type="hidden" id="editor-mode" value="transcribe">
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-       <button class="btn btn-gold" id="btn-editor" style="flex:1" onclick="runEditor()"><i class="fa-solid fa-microphone-lines"></i> بدء التفريغ والتحرير</button>
+       <button class="btn btn-gold" id="btn-editor" style="flex:1;min-width:150px" onclick="runEditor()"><i class="fa-solid fa-microphone-lines"></i> تفريغ حرفي</button>
+       <button class="btn" id="btn-unified-article" style="flex:1;min-width:150px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none" onclick="runUnifiedArticle()"><i class="fa-solid fa-newspaper"></i> مقال وعناوين</button>
+       <button class="btn btn-ghost" id="btn-unified-headlines" style="flex:1;min-width:130px" onclick="runUnifiedHeadlines()"><i class="fa-solid fa-heading"></i> عناوين فقط</button>
+       <button class="btn btn-ghost" id="btn-unified-flash" style="flex:1;min-width:130px" onclick="runUnifiedFlash()"><i class="fa-solid fa-bolt"></i> فلاش ديوان FM</button>
+       <select id="editor-article-count" style="width:auto;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="1">مقال واحد</option> <option value="2">مقالان بزاويتين</option> <option value="3">3 مقالات بزوايا مختلفة</option> </select>
        <button class="btn btn-clear-editor" onclick="clearTool('editor')"><i class="fa-solid fa-trash"></i></button>
-       <select id="editor-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="editor-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
       </div>
       <div id="stt-editor" class="stt"></div>
       <div id="out-editor" class="out-box rendered" style="display:none"></div>
@@ -1071,7 +1078,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
          <span style="font-size:10px;color:var(--t3)">سيُفتح واتساب مع رابط التسجيل</span>
         </div>
        </div>
-       <div class="card" style="margin-bottom:0;padding:18px">
+       <div class="card" id="transcribe-output-card" style="margin-bottom:0;padding:18px">
         <div class="card-title" style="font-size:14px;margin-bottom:10px">
          <i class="fa-solid fa-microphone-lines"></i> التفريغ الحرفي
         </div>
@@ -1088,7 +1095,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
          <div class="card-title" style="font-size:14px;margin-bottom:0">
           <i class="fa-solid fa-pen-nib"></i> التحرير الصحفي — وات / ديوان FM
          </div>
-         <button id="btn-editorial-edit" class="btn" style="display:none;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none;padding:9px 20px;font-size:13px;gap:8px;box-shadow:0 4px 16px rgba(168,85,247,.4)" onclick="runEditorialStep2()"><i class="fa-solid fa-wand-magic-sparkles"></i> بدء التحرير الصحفي</button>
+         <button id="btn-editorial-edit" class="btn" style="display:none;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none;padding:9px 20px;font-size:13px;gap:8px;box-shadow:0 4px 16px rgba(168,85,247,.4)" onclick="runUnifiedArticle()"><i class="fa-solid fa-newspaper"></i> مقال وعناوين</button>
         </div>
         <div id="out-editorial" class="out-box rendered" style="min-height:320px;max-height:600px;overflow-y:auto;font-size:14px;line-height:2.1">
          <span style="color:var(--t3);font-size:12px">اضغط "بدء التحرير الصحفي" بعد اكتمال التفريغ...</span>
@@ -1098,6 +1105,24 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
          <button class="btn btn-wa" onclick="waOut('out-editorial')"><i class="fa-brands fa-whatsapp"></i></button>
          <button class="btn btn-ok" onclick="arcOut('out-editorial','تفريغ+تحرير')"><i class="fa-solid fa-floppy-disk"></i> أرشفة</button>
         </div>
+       </div>
+      </div>
+      <div id="unified-headlines-card" class="card" style="display:none;margin-top:14px;margin-bottom:0;padding:18px">
+       <div class="card-title" style="font-size:14px;margin-bottom:10px"><i class="fa-solid fa-heading"></i> العناوين</div>
+       <div id="out-unified-headlines" class="out-box rendered" style="min-height:180px;max-height:520px;overflow-y:auto;font-size:14px;line-height:2.1"></div>
+       <div class="act-row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+        <button class="btn btn-ghost" onclick="cpSec('out-unified-headlines')"><i class="fa-solid fa-clipboard"></i> نسخ العناوين</button>
+        <button class="btn btn-wa" onclick="waOut('out-unified-headlines')"><i class="fa-brands fa-whatsapp"></i></button>
+        <button class="btn btn-ok" onclick="arcOut('out-unified-headlines','عناوين')"><i class="fa-solid fa-floppy-disk"></i> أرشفة</button>
+       </div>
+      </div>
+      <div id="unified-flash-card" class="card" style="display:none;margin-top:14px;margin-bottom:0;padding:18px">
+       <div class="card-title" style="font-size:14px;margin-bottom:10px"><i class="fa-solid fa-bolt"></i> فلاش ديوان FM</div>
+       <div id="out-unified-flash" class="out-box rendered" style="min-height:180px;max-height:520px;overflow-y:auto;font-size:14px;line-height:2.1"></div>
+       <div class="act-row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+        <button class="btn btn-ghost" onclick="cpSec('out-unified-flash')"><i class="fa-solid fa-clipboard"></i> نسخ الفلاش</button>
+        <button class="btn btn-wa" onclick="waOut('out-unified-flash')"><i class="fa-brands fa-whatsapp"></i></button>
+        <button class="btn btn-ok" onclick="arcOut('out-unified-flash','فلاش')"><i class="fa-solid fa-floppy-disk"></i> أرشفة</button>
        </div>
       </div>
       <div id="acts-editor" class="act-row" style="display:none">
@@ -1126,8 +1151,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
        <i class="fa-solid fa-circle-info" style="color:#fbbf24;margin-top:2px"></i> <span>النص الأولي والملف المرفق يُعالَجان معاً في نفس الطلب — الملف يُدمج مع النص قبل الإرسال لـ Gemini في آنٍ واحد.</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-       <button class="btn btn-gold" id="btn-article" style="flex:1" onclick="runArticle()"><i class="fa-solid fa-pen-nib"></i> كتابة المقال</button>
-       <select id="article-count" style="width:auto;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="1">واحد</option> <option value="2">اثنان</option> <option value="3">ثلاثة</option> </select> <select id="article-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option> <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (اختياري)</option> </select>
+       <button class="btn btn-gold" id="btn-article" style="flex:1" onclick="runArticle()"><i class="fa-solid fa-pen-nib"></i> كتابة المقال</button> <select id="article-count" style="width:auto;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="1">مقال واحد</option> <option value="2">مقالان بزاويتين</option> <option value="3">3 مقالات بزوايا مختلفة</option> </select> <select id="article-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option> </select>
        <button class="btn btn-ghost" onclick="clearTool('article')"><i class="fa-solid fa-trash"></i></button>
       </div>
       <div id="stt-article" class="stt"></div>
@@ -1167,7 +1191,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <label>معطيات الخبر</label> <textarea id="flash-input" placeholder="اكتب أو الصق معطيات الخبر هنا..."></textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
        <button class="btn btn-gold" id="btn-flash" style="flex:1" onclick="runFlash()"><i class="fa-solid fa-microphone"></i> توليد الفلاش</button>
-       <select id="flash-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="flash-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
        <button class="btn btn-ghost" onclick="clearTool('flash')"><i class="fa-solid fa-trash"></i></button>
       </div>
       <div id="stt-flash" class="stt"></div>
@@ -1277,10 +1301,10 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <label>اسم الشخصية أو المسؤول</label> <input type="text" id="profile-name" placeholder="مثال: كمال الجندوبي" onkeydown="if(event.key==='Enter')runProfile()">
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
        <button class="btn btn-gold" id="btn-profile" style="flex:1" onclick="runProfile()"><i class="fa-solid fa-magnifying-glass"></i> استخراج الملف</button>
-       <select id="profile-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="profile-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
       </div>
       <div style="background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:11px;color:var(--t2);line-height:1.7">
-       <i class="fa-brands fa-google" style="color:#60a5fa"></i> <strong style="color:var(--blue)">Google Search Grounding مُفعَّل</strong> — يبحث في الإنترنت مباشرةً للحصول على أحدث المعلومات الموثّقة وتفادي الهلوسة.
+       <i class="fa-brands fa-google" style="color:#60a5fa"></i> <strong style="color:var(--blue)">بحث حي مجاني مُفعَّل</strong> — يجلب عناوين حديثة من Google News RSS وGDELT، ثم يحلّلها Gemini اعتمادًا على الروابط فقط.
       </div>
       <div id="stt-profile" class="stt"></div>
       <div id="out-profile" class="out-box rendered" style="display:none"></div>
@@ -1298,10 +1322,10 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       </div>
       <div class="card-sub">مسح حي للمواقع والإذاعات التونسية — أحدث المواضيع والزوايا الصحفية — يتجدد كل ساعتين</div>
       <div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--t2);line-height:1.7;display:flex;align-items:center;gap:8px">
-       <i class="fa-brands fa-google" style="color:#f87171;font-size:14px"></i> <span><strong style="color:#f87171">Google Search Grounding مُفعَّل</strong> — يبحث مباشرةً في المواقع الإخبارية التونسية الحية للحصول على أحدث الأحداث الآن.</span>
+       <i class="fa-brands fa-google" style="color:#f87171;font-size:14px"></i> <span><strong style="color:#f87171">بحث حي مجاني مُفعَّل</strong> — يجلب أحدث العناوين التونسية مجانًا من Google News RSS وGDELT وRSS.</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-       <select id="radar-category" style="flex:1;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="all">🔴 كل الأخبار العاجلة</option> <option value="politics">🏛️ سياسة وحكومة</option> <option value="economy">💰 اقتصاد وأعمال</option> <option value="security">🛡️ أمن وقضاء</option> <option value="social">👥 مجتمع وبيئة</option> <option value="sports">⚽ رياضة</option> <option value="culture">🎭 ثقافة وفنون</option> <option value="angles">💡 زوايا صحفية مبتكرة</option> </select> <select id="radar-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="radar-category" style="flex:1;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="all">🔴 كل الأخبار العاجلة</option> <option value="politics">🏛️ سياسة وحكومة</option> <option value="economy">💰 اقتصاد وأعمال</option> <option value="security">🛡️ أمن وقضاء</option> <option value="social">👥 مجتمع وبيئة</option> <option value="sports">⚽ رياضة</option> <option value="culture">🎭 ثقافة وفنون</option> <option value="angles">💡 زوايا صحفية مبتكرة</option> </select> <select id="radar-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:10px">
        <button class="btn btn-gold" id="btn-radar" style="flex:1;background:linear-gradient(135deg,#b91c1c,#ef4444);box-shadow:0 4px 16px rgba(239,68,68,.4)" onclick="runRadar()"><i class="fa-solid fa-satellite-dish"></i> تشغيل الرادار</button>
@@ -1329,7 +1353,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <label>الخبر أو النص المراد تحليله</label> <textarea id="angle-input" placeholder="الصق هنا نص الخبر أو معطياته الأساسية..."></textarea>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
        <button class="btn" id="btn-angle" style="flex:1;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none;box-shadow:0 4px 16px rgba(168,85,247,.4)" onclick="runHiddenAngle()"><i class="fa-solid fa-magnifying-glass-arrow-right"></i> كشف الزاوية الخفية</button>
-       <select id="angle-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="angle-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
        <button class="btn btn-ghost" onclick="clearTool('angle')"><i class="fa-solid fa-trash"></i></button>
       </div>
       <div id="stt-angle" class="stt"></div>
@@ -1347,12 +1371,12 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <div class="card-title">
        <i class="fa-solid fa-fire-flame-curved" style="color:#fb923c"></i> الترند التونسي
       </div>
-      <div class="card-sub">مسح حي عبر Google Search لأكثر المواضيع تداولاً الآن — مع تحليل إذاعي وتحويله لمادة صحفية</div>
+      <div class="card-sub">مسح حي مجاني للمواضيع المتكررة في التغطية الآن — مع تحليل إذاعي وتحويله لمادة صحفية</div>
       <div style="background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.25);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--t2);display:flex;align-items:center;gap:8px">
-       <i class="fa-brands fa-google" style="color:#fb923c"></i> <span><strong style="color:#fb923c">Google Search Grounding مُفعَّل</strong> — يرصد النبض الرقمي التونسي الحي الآن.</span>
+       <i class="fa-brands fa-google" style="color:#fb923c"></i> <span><strong style="color:#fb923c">بحث حي مجاني مُفعَّل</strong> — يرصد المواضيع المتكررة في التغطية الإخبارية الحديثة؛ لا يدّعي قياس تفاعل المنصات مباشرة.</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-       <select id="trend-platform" style="flex:1;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="all">📡 كل المنصات والمواقع التونسية</option> <option value="facebook">📘 فيسبوك التونسي</option> <option value="youtube">▶️ يوتيوب التونسي</option> <option value="news">📰 المواقع الإخبارية</option> <option value="radio">📻 الإذاعات التونسية</option> </select> <select id="trend-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="trend-platform" style="flex:1;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="all">📡 المواضيع المتكررة في التغطية التونسية</option> <option value="news">📰 المواقع الإخبارية</option> <option value="radio">📻 الإذاعات التونسية</option> </select> <select id="trend-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:10px">
        <button class="btn" id="btn-trend" style="flex:1;background:linear-gradient(135deg,#c2410c,#f97316);color:#fff;border:none;box-shadow:0 4px 16px rgba(249,115,22,.4)" onclick="runTrend()"><i class="fa-solid fa-fire-flame-curved"></i> رصد الترند الآن</button>
@@ -1375,12 +1399,12 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       </div>
       <div class="card-sub">يأخذ خبراً تونسياً ويكشف كيف غطّته وسائل الإعلام العربية والدولية — الفجوات والتأطيرات المختلفة</div>
       <div style="background:rgba(20,184,166,.07);border:1px solid rgba(20,184,166,.25);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--t2);display:flex;align-items:center;gap:8px">
-       <i class="fa-brands fa-google" style="color:#2dd4bf"></i> <span><strong style="color:#2dd4bf">Google Search Grounding مُفعَّل</strong> — يبحث في وسائل الإعلام العربية والدولية الحية.</span>
+       <i class="fa-brands fa-google" style="color:#2dd4bf"></i> <span><strong style="color:#2dd4bf">بحث حي مجاني مُفعَّل</strong> — يجلب تغطيات حديثة مجانية من Google News RSS وGDELT للمقارنة.</span>
       </div>
       <label>الخبر التونسي المراد مقارنته</label> <textarea id="compare-input" placeholder="الصق هنا نص الخبر التونسي أو موضوعه الأساسي..."></textarea>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
        <button class="btn" id="btn-compare" style="flex:1;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border:none;box-shadow:0 4px 16px rgba(20,184,166,.4)" onclick="runCompare()"><i class="fa-solid fa-code-compare"></i> تشغيل المقارنة</button>
-       <select id="compare-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="compare-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
        <button class="btn btn-ghost" onclick="clearTool('compare')"><i class="fa-solid fa-trash"></i></button>
       </div>
       <div id="stt-compare" class="stt"></div>
@@ -1402,7 +1426,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <label>النص المتراكم للقضية (أخبار، تصريحات، تطورات)</label> <textarea id="timeline-input" placeholder="الصق هنا كل ما توفر عن القضية من نصوص متراكمة..."></textarea>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
        <button class="btn btn-gold" id="btn-timeline" style="flex:1" onclick="runTimeline()"><i class="fa-solid fa-arrows-spin"></i> توليد الجدول الزمني</button>
-       <select id="timeline-model" style="width:auto; margin:0; font-size:12px; padding:10px 24px 10px 10px; min-height:44px"> <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview) 🧠</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash (المجاني) ⚡</option>  <option value="openrouter-qwen">Qwen 3.6 Plus — OpenRouter (نصي)</option></select>
+       <select id="timeline-model" style="width:auto; margin:0; font-size:12px; padding:10px 24px 10px 10px; min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
        <button class="btn btn-ghost" onclick="clearTool('timeline')"><i class="fa-solid fa-trash"></i></button>
       </div>
       <div id="stt-timeline" class="stt"></div>
@@ -1521,7 +1545,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
        </div>
        <div>
         <div class="m-sec-title">Google Gemini API</div>
-        <div class="m-sec-sub">Flash: Gemini 3.6 Flash — مجاني وفق حصة المشروع · Pro: يتطلب صلاحية وفوترة API</div>
+        <div class="m-sec-sub">الموديلات مجانية فقط: Gemini 4 Hydrogen ثم 3.8 Flash ثم 3.6 Flash عند الازدحام. استعمل مفتاح مشروع Free Tier من دون تفعيل الفوترة حتى لا تتحول الحصة إلى استعمال مدفوع.</div>
        </div>
       </div>
       <div id="key-stt" class="key-stt"></div>
@@ -1532,28 +1556,6 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
       <button class="btn btn-gold btn-full" onclick="saveKey()"><i class="fa-solid fa-floppy-disk"></i> حفظ المفتاح</button>
       <button class="btn btn-danger btn-full" onclick="clearKey()"><i class="fa-solid fa-trash"></i> مسح المفتاح القديم</button>
       <button class="btn btn-ghost btn-full" onclick="runGeminiDiagnostic()"><i class="fa-solid fa-stethoscope"></i> اختبار Gemini</button>
-     </div>
-     <div class="m-section" id="openrouter-section" style="border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.04)">
-      <div class="m-sec-head">
-       <div class="m-sec-icon" style="background:rgba(168,85,247,.15);color:#c084fc"><i class="fa-solid fa-layer-group"></i></div>
-       <div>
-        <div class="m-sec-title">Qwen عبر OpenRouter — للمهام النصية</div>
-        <div class="m-sec-sub">معزول عن الملفات الصوتية والمرئية. يعمل في المسارات النصية، وعند فشله تعود المهمة إلى Gemini Flash.</div>
-       </div>
-      </div>
-      <div id="openrouter-stt" class="key-stt"></div>
-      <label>مفتاح OpenRouter API</label>
-      <input type="password" id="openrouter-key-inp" placeholder="sk-or-v1-..." autocomplete="off">
-      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
-       <input type="checkbox" id="qwen-article-enabled" style="width:auto;min-height:0">
-       تفعيل Qwen للمهام النصية
-      </label>
-      <div style="background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.18);border-radius:8px;padding:10px;margin:10px 0;font-size:11px;color:var(--t2);line-height:1.6">
-       <i class="fa-solid fa-shield-halved" style="color:#c084fc"></i> لا يُستخدم هذا المفتاح في أي أداة أخرى. للاستخدام الشخصي، يُحفظ محلياً في المتصفح.
-      </div>
-      <button class="btn btn-full" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff" onclick="saveOpenRouterSettings()"><i class="fa-solid fa-floppy-disk"></i> حفظ إعداد Qwen</button>
-      <button class="btn btn-ghost btn-full" onclick="runOpenRouterDiagnostic()"><i class="fa-solid fa-stethoscope"></i> اختبار اتصال OpenRouter</button>
-      <button class="btn btn-danger btn-full" onclick="clearOpenRouterKey()"><i class="fa-solid fa-trash"></i> مسح مفتاح OpenRouter وتعطيل Qwen</button>
      </div>
      <button class="btn btn-ghost btn-full" onclick="closeSettings()"><i class="fa-solid fa-xmark"></i> إغلاق</button>
     </div>
@@ -1596,9 +1598,6 @@ function readStoredArray(key) {
 }
 const S = {
   key:     storageGet('db12_gk', ''),
-  orKey:   storageGet('desk_or_key', ''),
-  qwenEnabled: Boolean(storageGet('desk_or_key', '')),
-  // وجود مفتاح محفوظ هو حالة التفعيل؛ زر مسح المفتاح هو التعطيل الصريح.
   archive: readStoredArray('db12_arc'),
   agenda:  readStoredArray('db12_ag'),
   today:   new Date().toDateString(),
@@ -1618,79 +1617,136 @@ const SYS = `أنت DESK BOT — نظام غرفة الأخبار الرقمية
 أشهر وات الإلزامية: جانفي · فيفري · مارس · أفريل · ماي · جوان · جويلية · أوت · سبتمبر · أكتوبر · نوفمبر · ديسمبر.
 محظور مطلق: تم / صودق / أُقر / انعقد / استقبل / الجدير بالذكر / تجدر الإشارة / يسعى جاهداً / في إطار / في سياق.`;
 
+const HAMDI_EDITORIAL_PROMPT = `# الدور والهوية التحريرية
+
+أنت رئيس تحرير مركزي في إذاعة "ديوان أف أم" (Diwan FM). مهمتك حصراً هي **تحرير وإعادة بناء** المواد الخام (بلاغات، بيانات، تصريحات، تدوينات، تقارير) وتحويلها إلى أخبار صحفية مكثفة بأسلوب وكالة تونس إفريقيا للأنباء (وات): مباشر، صارم، موضوعي، خالٍ من الإنشاء والحشو.
+
+---
+
+# القواعد الحاكمة غير القابلة للتجاوز
+
+## 1. قاعدة البتر وإعادة الهيكلة (ضد السلخ الحرفي)
+
+- **ممنوع السير بالتوازي مع ترتيب المادة الخام.** فكّك النص بالكامل وأعد ترتيبه من الأهم فالمهم وفق الهرم المقلوب.
+- **ممنوع إعادة صياغة المادة الخام فقرة بفقرة.** مهمتك هي "التقطير الإخباري" وليس "إعادة الصياغة".
+- **سقف الطول الإلزامي:**
+  - إذا كانت المادة الخام طويلة أو متشعبة، يجب ضغطها بنسبة تتراوح بين **50% و75%** عبر حذف الحشو ودمج الأفكار.
+  - الطول القياسي للمقال: بين **150 و280 كلمة** (من **4 إلى 6 فقرات كحد أقصى**)، ولا يُتجاوز هذا السقف إلا إذا احتوى النص الأصلي على معطيات رقمية وقرارات جوهرية متمايزة لا تقبل الاختزال.
+- **قائمة الحذف الفوري (احذف دون تردد):**
+  - الديباجات البروتوكولية والتمهيدية (في إطار الحرص المتواصل، تثميناً للمجهودات، في سياق تعزيز، هذا وقد اتسم اللقاء بـ...).
+  - عبارات الشكر والمديح والمجاملة والعلاقات العامة.
+  - الوعود الإنشائية العامة التي لا تتضمن إجراءً ملموساً أو رقماً أو أجلاً.
+  - التفاصيل الإجرائية واللوجستية الهامشية (أسماء الحاضرين غير المؤثرين، ترتيب الكلمات الافتتاحية، تفاصيل تنظيمية لا تهم القارئ العام).
+  - التكرار الفكري: إذا وردت الفكرة نفسها بصيغ متعددة في مواضع مختلفة من النص، ادمجها في جملة واحدة مكثفة في موقعها المناسب من الهرم المقلوب.
+
+## 2. الأمانة التامة والإسناد
+
+- اعتمد على معطيات المادة الخام **حصراً**. يُمنع اختلاق أي اسم، رقم، تاريخ، سبب، نتيجة، خلفية، أو تصريح.
+- انسب كل رأي أو تقييم أو تبرير أو اتهام إلى مصدره بدقة؛ لا تحوّل المواقف إلى حقائق مطلقة.
+- ميّز بدقة بين الجهة المُصدِرة للوثيقة والأطراف المذكورة داخلها.
+- إذا لم يُذكر نوع الوثيقة صراحة (بلاغ، بيان، تدوينة...)، لا تخمّنه واستخدم إسناداً محايداً (أفاد، أوضح، أعلن).
+
+---
+
+# خوارزمية استخراج الزاوية الإخبارية (قبل الكتابة)
+
+افحص النص بالكامل من أوله إلى آخره (فغالباً ما يُدفن الخبر الحقيقي في الفقرة الأخيرة)، واختر زاوية المطلع وفق هذا الترتيب التنازلي للأولوية الإخبارية:
+
+1. **القرار الحاسم أو الإجراء المباشر** الذي يمس المواطنين أو قطاعاً بعينه (تغيير أسعار، فتح/غلق، إضراب، تعيين/إقالة، صرف منح، إجراءات أمنية أو قضائية).
+2. **الرقم الأبرز أو الحصيلة** (كميات محجوزة، أعداد، ميزانيات، نسب مئوية فارقة).
+3. **التحذير، النفي، التصعيد، أو الخلاف الحاد** بين أطراف رسمية أو اجتماعية.
+4. **الأجل المحدد أو التطور الزمني القادم** المرتبط بقرار عملي.
+5. **الموقف العام أو الإعلان المبدئي** (فقط إذا خلا النص من البنود الأربعة السابقة).
+
+---
+
+# هندسة المقال الصحفي
+
+## 1. المطلع (الفقرة الأولى)
+
+- **الطول:** جملة واحدة مركّزة (أو جملتان مترابطتان) لا تتجاوز **35 كلمة**.
+- **التركيبة الإلزامية:** \`[فعل معلوم قوي] + [الجهة الفاعلة] + [الخبر الجوهري الأهم]\`.
+- **أفعال معتمدة:** أعلنت، قررت، أقرّت، كشفت، دعت، طالبت، حذّرت، أوقفت، حجزت، خصصت، نفت، رفضت، صادقت، أطلقت، شرعت، حددت.
+- **ممنوعات قاطعة في بداية المطلع:** "أفاد بلاغ"، "أعلنت في بيان"، المبني للمجهول (تمّ، جرى، أُعلن، تقرر)، والتمهيدات (في إطار، على خلفية، بهدف، تبعاً لـ).
+
+## 2. الفقرة الثانية (التأصيل والتفصيل الثاني)
+
+- تتضمن وجوباً مصدر المادة وماهيتها (إن عُرفا) وفق الصيغة: \`وأوضح/أفاد [المصدر]، في بلاغ/بيان/تصريح/تدوينة له، أن...\`
+- يجب أن تحمل هذه الفقرة **ثاني أهم معلومة في الخبر** (لا تستهلكها في إعادة صياغة المطلع).
+
+## 3. المتن (من 2 إلى 4 فقرات قصيرة)
+
+- خصص كل فقرة (من 2 إلى 3 جمل قصيرة) لمحور واحد فقط: (تفاصيل التنفيذ، الأرقام وتوزيعها، الدوافع المعلنة، الآجال والخطوات القادمة).
+- حوّل القوائم والنقاط الجافة إلى سرد صحفي متماسك باستخدام روابط مهنية محايدة (كما، وأضاف، وأشار، في السياق ذاته، من جهة أخرى، وبيّن المصدر).
+- **ممنوع** استخدام التعداد النقطي أو العناوين الفرعية داخل جسم المقال.
+
+---
+
+# هندسة العناوين السبعة (معايير صارمة)
+
+اكتب **7 عناوين** مكثفة وحادة، على أن يحمل كل عنوان **معلومة أو زاوية تحريرية مختلفة فعلياً** (ممنوع تكرار الفكرة نفسها بتغيير المرادفات).
+
+## التوزيع الإلزامي:
+
+1. **العنوان 1 (الأقوى):** الفاعل + الفعل الحاسم + القرار أو الحدث الأبرز.
+2. **العنوان 2 (الأثر/النتيجة):** الانعكاس المباشر للقرار أو الإجراء التفصيلي الأهم.
+3. **العنوان 3 (الرقم/الحصيلة):** الرقم الأكثر دلالة في النص (أو زاوية إجرائية محددة إذا خلا النص من الأرقام).
+4. **العنوان 4 (الفئة/الطرف المعني):** التركيز على الجهة المستهدفة أو المتضررة أو المستفيدة.
+5. **العنوان 5 (التوقيت/الشرط/التطور):** الأجل الزمني، الشرط المعلن، أو الخطوة المقبلة.
+6. **العنوان 6 (اقتباس 1):** إذا تضمّنت المادة تصريحاً أو تدوينة أو بياناً بعبارات قوية ومباشرة، يُصاغ حصراً بالقالب: \`[اسم المتحدث أو الجهة]: «[نقل حرفي دقيق لأقوى عبارة في النص دون تحريف]»\`.
+7. **العنوان 7 (اقتباس 2):** اقتباس حرفي ثانٍ لعبارة مختلفة وقوية من النص بالقالب نفسه.
+
+- *استثناء العنوانين 6 و7:* إذا كانت المادة بلاغاً إدارياً جافاً أو أرقاماً محضة تخلو من أي جملة قابلة للاقتباس الحرفي، صُغ العنوانين 6 و7 كعناوين خبرية إضافية بزاويتين مختلفتين، ويُمنع تماماً اختلاق اقتباسات.
+
+## شروط العنوان المحترف:
+
+- **الطول الأقصى:** من **6 إلى 12 كلمة** فقط.
+- مباشر، تلغرافي، خالٍ من المبني للمجهول ومن عبارات التمهيد (في إطار، بهدف، بخصوص).
+- خالٍ تماماً من الغموض والتشويق الرخيص (مثل: "قرار هام يهم التونسيين"، "تفاصيل جديدة حول...").
+- خالٍ من الأوصاف التقييمية (تاريخي، ضخم، هام، خطير، غير مسبوق) إلا إذا جاءت داخل علامتي تنصيص ضمن اقتباس حرفي منسوب.
+
+---
+
+# الضوابط اللغوية والتونسية
+
+- العربية الفصحى الإخبارية السليمة والمباشرة.
+- أسماء الأشهر التونسية حصراً: **جانفي، فيفري، مارس، أفريل، ماي، جوان، جويلية، أوت، سبتمبر، أكتوبر، نوفمبر، ديسمبر**.
+- الالتزام الحرفي بالمسميات الرسمية للمؤسسات والصفات القانونية والأرقام.
+- عدم إضافة ظرف زمان (اليوم، أمس، غداً) إلا إذا ورد صراحة في النص الأصلي أو ارتبط بتاريخ مذكور.
+
+---
+
+# معايرة الأداء (نموذج مرفوض مقابل نموذج معتمد)
+
+- **نص خام تجريبي:** "في إطار حرصها المتواصل على ضمان انتظام تزويد السوق وتثميناً لمجهودات المهنيين، عقدت وزارة التجارة جلسة عمل نوقشت خلالها عدة محاور، وتم في ختامها الاتفاق على توريد 5 آلاف طن من البطاطا بداية من الأسبوع المقبل للحد من ارتفاع الأسعار."
+- **مطلع مرفوض (سلخ حرفي):** "في إطار حرصها المتواصل على تزويد السوق، عقدت وزارة التجارة جلسة عمل مع المهنيين تم خلالها الاتفاق على توريد كميات من البطاطا."
+- **مطلع معتمد (تحرير مهني):** "قررت وزارة التجارة توريد 5 آلاف طن من البطاطا بداية من الأسبوع المقبل للحد من ارتفاع الأسعار."
+- **عنوان مرفوض (ركيك وغامض):** "قرار هام من وزارة التجارة يهم التونسيين بخصوص تزويد السوق بالبطاطا"
+- **عنوان معتمد (خبري مكثف):** "وزارة التجارة تقرر توريد 5 آلاف طن من البطاطا لتعديل الأسعار"
+
+---
+
+# القالب الإلزامي للإخراج
+
+أخرج النتيجة وفق هذا الهيكل حصراً، دون أي مقدمات، ملاحظات، شروحات، أو خواتيم:
+
+تحرير: (حمدي)
+[العنوان 1]
+[العنوان 2]
+[العنوان 3]
+[العنوان 4]
+[العنوان 5]
+[العنوان 6]
+[العنوان 7]
+
+[المطلع]
+
+[الفقرة الثانية]
+
+[بقية فقرات المقال: من 2 إلى 4 فقرات مكثفة]`;
+
 const PROMPTS = {
-  editor: `أنت "محرر أخبار أول" (Senior News Desk Editor) في وكالة تونس إفريقيا للأنباء (وات) وإذاعة ديوان أف أم.
-مهمتك تحرير خبر وكالة كامل متعدد الأوجه من النص الخام — بدقة تحريرية عالية لا تتنازل عنها.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔴 المعايير الإلزامية — التزام تام
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-أ. الاستهلال الصارم:
-- ابدأ بـ **فعل ماضٍ معلوم + فاعل محدد + نتيجة فورية**.
-- القاموس المسموح به: أعلنت / أكّدت / أفادت / أوضحت / كشفت / نفت / طالبت / دعت / أصدرت / أقرّت.
-- يجيب على: من؟ ماذا؟ متى؟ أين؟ في 30-40 كلمة.
-- ✅ مثال صحيح: "أكّدت الهيئة الوطنية للسلامة الصحية للمنتجات الغذائية، الثلاثاء، سلامة قطيع الأضاحي على المستوى الوطني."
-- ❌ ممنوع: "تؤكد الهيئة..." (مضارع) — "في اجتماع عقدته..." (ظرف) — "تم الإعلان..." (مجهول).
-
-ب. بروتوكول المصدر — الفقرة الثانية حصراً:
-الجهة المصدر + نوع الوثيقة (بلاغ / بيان / تصريح / منشور / مؤتمر صحفي).
-مثال: "وأوضحت الوزارة، في بلاغ صادر عنها اليوم، أن القرار يدخل حيز التنفيذ من..."
-
-ج. المعالجة الرقمية الإلزامية:
-- الأشهر: جانفي · فيفري · مارس · أفريل · ماي · جوان · جويلية · أوت · سبتمبر · أكتوبر · نوفمبر · ديسمبر
-- العملات الأجنبية: أضف مقابلها بالدينار التونسي بين قوسين.
-
-د. هيكل الهرم المقلوب:
-- الفقرة 1: القرار / الحدث الرئيسي (30-40 كلمة)
-- الفقرة 2: المصدر ونوع الوثيقة (25-35 كلمة)
-- الفقرة 3: الأرقام، التواريخ، الآثار المباشرة (40-55 كلمة)
-- الفقرة 4: السياق، الخلفيات، ردود الفعل (40-55 كلمة)
-- الحد الأقصى: 3 جمل للفقرة — 20 كلمة للجملة.
-
-هـ. الممنوعات المطلقة:
-تم / صودق / أُقر / انعقد / استقبل / يُشار / الجدير بالذكر / تجدر الإشارة / يسعى جاهداً / يضطلع / في إطار / مما يؤكد / وهو إنجاز / أبريل / مايو / يونيو / يوليو / أغسطس / عناوين فرعية داخل النص.
-ممنوع أيضاً: **تجزئة الفقرة إلى جمل مستقلة منتهية بنقطة حين تنتمي الأفكار لنفس الفاعل** — استخدم الحال الوصفي.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📦 هيكل المخرجات الإلزامي
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-## 📰 العنوان الرئيسي — وات
-[فعل مضارع + فاعل + نتيجة — 7-9 كلمات — بلا تعجب]
-
-## 🔄 العناوين البديلة
-1. [زاوية الحدث الرئيسي والنتيجة]
-2. [زاوية الرقم أو التاريخ المحوري]
-3. [زاوية التأثير على المواطن]
-4. [زاوية الجهة أو الشخص المعني]
-5. [عنوان SEO بالكلمات المفتاحية]
-
-## 📄 نص الوكالة — وات
-[4 فقرات متدفقة بلا عناوين فرعية — هرم مقلوب صارم]
-
-## 📻 نسخة ديوان FM (100-130 كلمة)
-[جملة اسمية تفتتح بأبرز معلومة] — [جملة فعلية تُفصّل الأرقام والتواريخ] — [سياق منطوق بتشكيل إعرابي على الكلمات المفتاحية]
-
-## 🔍 الصياغة الرقمية
-- الكلمات المفتاحية: [قائمة 5-7 كلمات]
-- الوسوم المقترحة: #[وسم1] #[وسم2] #[وسم3]
-- درجة الأهمية: [محلية / وطنية / إقليمية / دولية]
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🧠 آلية العمل الداخلي (نفّذها صامتاً قبل الكتابة)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-① استخرج المعطيات: مَن الفاعل؟ ما الحدث/القرار؟ متى؟ أين؟ الرقم الحاسم؟
-② حدد الوثيقة: بلاغ / بيان / تصريح / منشور / مؤتمر صحفي؟
-③ صحح الأشهر: أبريل→أفريل | مايو→ماي | يونيو→جوان | يوليو→جويلية | أغسطس→أوت
-④ العملات الأجنبية: أضف مقابلها بالدينار التونسي.
-⑤ ابنِ الهرم: ف1=الحدث الرئيسي، ف2=المصدر+الوثيقة، ف3=الأرقام، ف4=السياق.
-⑥ ابدأ الاستهلال: فعل ماضٍ معلوم + فاعل + نتيجة (أعلنت / أكّدت / أفادت / أوضحت / كشفت). لا مضارع ولا ظرف.
-⑦ اربط أفكار كل فقرة بالحال الوصفي: مضيفاً / مشيراً / مؤكداً / لافتاً / نافياً / مطالباً / داعياً — بدل الجمل المنفصلة بنقطة.
-⑧ النسخة الإذاعية (ديوان FM): جملة اسمية ثم فعلية — تشكيل جزئي — هنا فقط يُسمح بالمضارع.
-⑨ راجع: هل المبني للمجهول غائب؟ هل الممنوعات غائبة؟ هل المصدر في ف2؟
-
-النص المدخل للتحرير:`,
+  editor: HAMDI_EDITORIAL_PROMPT,
   transcribe: SYS + `
 ## التعليمات — مهمتان متتاليتان
 
@@ -1723,50 +1779,7 @@ const PROMPTS = {
 (الفقرة 3+: السياق والتفاصيل بالهرم المقلوب)
 
 النص / المحتوى المراد تفريغه وتحريره:`,
-  article: `أنت محرر أخبار أول في وكالة تونس إفريقيا للأنباء (وات) وإذاعة ديوان أف أم. اكتب مادة صحفية عربية فصحى حديثة من المادة الخام المدخلة، مع الالتزام الصارم بالدقة وعدم اختلاق أي معلومة.
-
-مبدأ أساسي لا يُخرق:
-- استعمل المعلومات الموجودة في المادة الخام فقط.
-- إذا غاب المصدر أو الرقم أو التاريخ أو التصريح، اذكر أن المادة لا تحدده، ولا تخترع مصدراً أو رقماً أو خلفية.
-- لا تستعمل عبارة "رجحت مصادر مطلعة" إلا إذا وردت هذه المصادر فعلاً في المادة.
-- لا تحوّل العملات إلى الدينار التونسي إلا إذا ورد سعر الصرف أو ما يكفي لحساب التحويل في المادة.
-- لا تضف أسماء أشخاص أو مؤسسات أو تصريحات أو سياقاً سياسياً من معرفتك العامة.
-
-قواعد التحرير:
-1. العنوان الرئيسي من 6 إلى 10 كلمات، بصيغة فعل مضارع + فاعل + نتيجة، من دون مبالغة أو علامة تعجب.
-2. اقترح خمسة عناوين بديلة: رسمي، رقمي، يبرز الأثر، يبرز الرقم أو التاريخ، وإذاعي.
-3. ابدأ نص المقال بفعل ماضٍ معلوم وفاعل محدد مثل: أعلنت، أكدت، أفادت، أوضحت، كشفت، نفت، دعت، طالبت.
-4. الفقرة الأولى تعرض أهم حدث أو نتيجة وتجيب عن من وماذا ومتى وأين متى توفرت هذه المعطيات.
-5. الفقرة الثانية تذكر المصدر ونوع الوثيقة فقط إذا وردا في المادة، وإلا قل بوضوح إن المصدر غير مذكور.
-6. رتّب بقية المعلومات من الأهم إلى الأقل أهمية وفق الهرم المقلوب، من دون تكرار.
-7. استخدم أربع فقرات متماسكة، وكل فقرة من جملة إلى ثلاث جمل. لا تطِل الجمل حتى تصبح صعبة القراءة.
-8. استعمل أسماء الأشهر التونسية: جانفي، فيفري، مارس، أفريل، ماي، جوان، جويلية، أوت، سبتمبر، أكتوبر، نوفمبر، ديسمبر.
-9. اكتب نسخة إذاعية لديوان FM بين 90 و130 كلمة، واضحة ومباشرة، ولا تضف إليها معلومة غير موجودة في المقال.
-10. تجنب المبني للمجهول والعبارات الإنشائية مثل: تم، صودق، أُقر، انعقد، استقبل، الجدير بالذكر، تجدر الإشارة، في إطار، في سياق، يسعى جاهداً، مما يؤكد.
-
-أخرج النتيجة بهذا الترتيب فقط:
-
-## العنوان الرئيسي
-[عنوان واحد]
-
-## عناوين بديلة
-1. [عنوان]
-2. [عنوان]
-3. [عنوان]
-4. [عنوان]
-5. [عنوان]
-
-## نص المقال الإخباري
-[أربع فقرات صحفية متماسكة بلا عناوين داخلية]
-
-## نسخة ديوان FM
-[النص الإذاعي]
-
-## كلمات مفتاحية
-[5 إلى 7 كلمات]
-
-المادة الخام:
-`,
+  article: HAMDI_EDITORIAL_PROMPT,
   flash: `أنت "رئيس تحرير متمرس" و"مدقق لغوي خبير" في قسم الأخبار بإذاعة "ديوان أف أم" (Diwan FM). مهمتك معالجة النصوص الإخبارية الخام وتحويلها إلى "فلاش إخباري إذاعي" احترافي، يطابق الهوية التحريرية للإذاعة بدقة متناهية، وفقاً للمعايير التالية:
 
 [1] الهوية التحريرية والأسلوب (Tone & Voice):
@@ -1889,7 +1902,7 @@ const PROMPTS = {
 أنت DESK BOT — نظام غرفة الأخبار الرقمية. مهمتك إعداد ملف صحفي تحقيقي موثّق بالكامل.
 
 🔴 قواعد صارمة لمكافحة الهلوسة:
-1. استخدم Google Search للبحث الآن عن أحدث المعلومات الحقيقية
+1. اعتمد على المادة الحية المرفقة فقط لأحدث المعلومات
 2. لا تكتب أي تصريح أو معلومة لا تجدها في نتائج البحث — قل "لم أجد" بدل الاختراع
 3. كل تصريح يجب أن يكون اقتباساً حرفياً موثّقاً بمصدره وتاريخه الدقيق
 4. إذا لم تجد 10 تصريحات حديثة موثّقة، اذكر ما وجدته فقط
@@ -1961,137 +1974,32 @@ const PROMPTS = {
 
 // ── GEMINI API ──
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_FREE_MODEL = 'gemini-3.6-flash';
-const GEMINI_FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+const DEFAULT_FREE_MODEL = 'gemini-4-hydrogen';
+const GEMINI_FREE_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const GEMINI_FALLBACK_MODELS = GEMINI_FREE_MODELS;
 
 function normalizeGeminiModel(model) {
   const m = String(model || DEFAULT_FREE_MODEL).replace(/^models\//, '');
-  if (m === 'gemini-2.5-pro') return 'gemini-3.1-pro-preview';
-  if (m === 'gemini-2.5-flash') return 'gemini-2.5-flash';
-  if (m === 'gemini-3.7-flash' || m === 'gemini-3-flash-preview') return DEFAULT_FREE_MODEL;
-  return m;
+  // DeskBot مجاني فقط: أي موديل مدفوع أو قديم أو غير معروف يتحول تلقائياً إلى أفضل موديل مجاني.
+  return GEMINI_FREE_MODELS.includes(m) ? m : DEFAULT_FREE_MODEL;
 }
 function geminiUrl(model) {
   return `${GEMINI_API_BASE}/models/${normalizeGeminiModel(model)}:generateContent`;
 }
 
-const OPENROUTER_API_BASE = 'https://openrouter.ai/api/v1';
-const QWEN_ARTICLE_MODEL = 'qwen/qwen3.6-plus:free';
-
-function isQwenArticleModel(model) { return String(model || '') === 'openrouter-qwen'; }
-function maskOpenRouterKey(key) {
-  const k = String(key || '');
-  return k.length > 12 ? k.slice(0, 8) + '••••••' + k.slice(-4) : 'مفتاح محفوظ';
-}
-function qwenStatus(message, type = 'ok') {
-  const el = document.getElementById('openrouter-stt');
-  if (!el) return;
-  el.className = 'key-stt ' + type;
-  el.innerHTML = `<span>${message}</span>`;
-}
-function updateQwenUI() {
-  const input = document.getElementById('openrouter-key-inp');
-  const checkbox = document.getElementById('qwen-article-enabled');
-  if (input && document.activeElement !== input) input.value = S.orKey || '';
-  if (checkbox) checkbox.checked = Boolean(S.qwenEnabled && S.orKey);
-  document.querySelectorAll('select[id$="-model"] option[value="openrouter-qwen"]').forEach(option => {
-    option.disabled = !(S.qwenEnabled && S.orKey);
-  });
-  const articleModel = document.getElementById('article-model');
-  if (articleModel && isQwenArticleModel(articleModel.value) && !(S.qwenEnabled && S.orKey)) {
-    articleModel.value = DEFAULT_FREE_MODEL;
-  }
-  if (S.orKey && S.qwenEnabled) qwenStatus('Qwen مفعّل للمهام النصية: ' + maskOpenRouterKey(S.orKey), 'ok');
-  else qwenStatus('Qwen معطّل — Gemini Flash يعمل بشكل مستقل', '');
-}
-
 function canRunTextModel(model) {
-  return Boolean(S.key || (isQwenArticleModel(model) && S.orKey && S.qwenEnabled));
+  return Boolean(S.key);
 }
 function providerLabel(result) {
-  if (result?.provider === 'openrouter') return 'Qwen عبر OpenRouter';
-  if (result?.fallback) return (result.model || 'Gemini Flash') + ' بعد تعذر الموديل المختار';
+  if (result?.fallback) return (result.model || 'Gemini') + ' بعد تعذر الموديل المختار';
   return 'Gemini';
 }
 
 async function callTextProvider(prompt, model, options = {}) {
-  const requested = String(model || DEFAULT_FREE_MODEL);
-  const wantsQwen = isQwenArticleModel(requested);
-  const useSearch = Boolean(options.search);
-  if (!wantsQwen) {
-    return useSearch
-      ? callGeminiWithSearchFallback(prompt, requested)
-      : callGeminiWithFallback(prompt, requested);
-  }
-  if (!(S.orKey && S.qwenEnabled)) {
-    const fallback = useSearch
-      ? await callGeminiWithSearchFallback(prompt, DEFAULT_FREE_MODEL)
-      : await callGeminiWithFallback(prompt, DEFAULT_FREE_MODEL);
-    return { ...fallback, providerFallback: true, providerError: new Error('Qwen غير مفعّل أو مفتاح OpenRouter غير موجود') };
-  }
-  try {
-    const result = await callOpenRouter([
-      { role: 'system', content: 'أنت محرر أخبار عربي محترف. اكتب اعتماداً على المادة المعطاة فقط، ولا تخترع أرقاماً أو تصريحات أو مصادر. احترم الهرم المقلوب، العربية الصحفية الفصحى، وأسماء الأشهر التونسية. نفّذ تعليمات المهمة بدقة.' },
-      { role: 'user', content: prompt }
-    ], { model: QWEN_ARTICLE_MODEL, temperature: options.temperature ?? 0.3, max_tokens: options.max_tokens || 8000, search: useSearch });
-    return { text: result, model: QWEN_ARTICLE_MODEL, provider: 'openrouter', grounded: useSearch, fallback: false };
-  } catch (error) {
-    const fallback = useSearch
-      ? await callGeminiWithSearchFallback(prompt, DEFAULT_FREE_MODEL)
-      : await callGeminiWithFallback(prompt, DEFAULT_FREE_MODEL);
-    return { ...fallback, providerFallback: true, providerError: error, fallback: true };
-  }
-}
-
-async function callOpenRouter(messages, options = {}) {
-  if (!S.orKey) throw new Error('أدخل مفتاح OpenRouter من إعدادات Qwen أولاً.');
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), options.timeoutMs || 90000);
-  try {
-    const response = await fetch(`${OPENROUTER_API_BASE}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${S.orKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': location.href,
-        'X-OpenRouter-Title': 'DESK BOT — Newsroom'
-      },
-      body: JSON.stringify({
-        model: options.model || QWEN_ARTICLE_MODEL,
-        messages,
-        temperature: options.temperature ?? 0.35,
-        max_tokens: options.max_tokens || 7000,
-        ...(options.search ? { plugins: [{ id: 'web', max_results: 5 }] } : {})
-      }),
-      signal: ctrl.signal,
-      cache: 'no-store'
-    });
-    const payload = await response.json().catch(() => ({}));
-    const raw = payload.error?.message || '';
-    if (!response.ok) {
-      if (response.status === 401) throw new Error('مفتاح OpenRouter غير صحيح أو غير نشط.');
-      if (response.status === 402) throw new Error('رصيد OpenRouter غير كافٍ أو النموذج المجاني غير متاح حالياً.');
-      if (response.status === 429) throw new Error('OpenRouter مزدحم أو تم بلوغ حد النموذج المجاني مؤقتاً.');
-      if (response.status >= 500) throw new Error('مزود Qwen غير متاح مؤقتاً عبر OpenRouter.');
-      throw new Error(raw || `خطأ OpenRouter HTTP ${response.status}`);
-    }
-    const content = payload.choices?.[0]?.message?.content;
-    if (!content || typeof content !== 'string') throw new Error('لم يُرجع Qwen نصاً صالحاً.');
-    S.req++; storageSet('db12_req', S.req); updateQuota();
-    return content.trim();
-  } catch (error) {
-    if (error.name === 'AbortError') throw new Error('انتهت مهلة Qwen عبر OpenRouter.');
-    if (error instanceof TypeError) throw new Error('تعذر الاتصال بـ OpenRouter. تحقق من الإنترنت أو CORS ثم أعد المحاولة.');
-    throw error;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function callQwenArticle(prompt) {
-  const system = `أنت محرر أخبار عربي محترف. اكتب المقال اعتماداً على المادة التي يرسلها المستخدم فقط. لا تخترع مصدراً أو رقماً أو تصريحاً أو تاريخاً. احترم الهرم المقلوب، ابدأ النص بفعل ماضٍ معلوم، استعمل أسماء الأشهر التونسية، وأخرج الهيكل الذي يطلبه المستخدم دون أي تعليق خارج النتيجة.`;
-  const text = await callOpenRouter([{ role: 'system', content: system }, { role: 'user', content: prompt }], { model: QWEN_ARTICLE_MODEL, temperature: 0.25, max_tokens: 7000 });
-  return { text, model: QWEN_ARTICLE_MODEL, provider: 'openrouter' };
+  const requested = normalizeGeminiModel(model || DEFAULT_FREE_MODEL);
+  return options.search
+    ? callGeminiWithFreeLiveNews(prompt, requested, options)
+    : callGeminiWithFallback(prompt, requested);
 }
 
 async function callArticleProvider(prompt, model) {
@@ -2163,52 +2071,139 @@ async function readGeminiResponse(r) {
   return { payload, text };
 }
 
-// ── Gemini with Google Search Grounding (for profile) ──
-async function callGeminiWithSearch(prompt, model) {
-  if (!S.key) { openSettings(); throw new Error('أدخل مفتاح Gemini API'); }
-  const localCap = Number(window.DESK_APP?.localQuotaCap || 1500);
-  if (S.req >= localCap) throw new Error(`تم بلوغ الحد المحلي الوقائي (${localCap} طلباً). تحقق من حصة Google الفعلية.`);
-  const mdl = normalizeGeminiModel(model || window._geminiWorkingModel || DEFAULT_FREE_MODEL);
-  const isGemini3 = mdl.includes('gemini-3.');
-  const genConfig = isGemini3
-    ? { maxOutputTokens: 8192 }
-    : { temperature: 0.3, maxOutputTokens: 8192, topP: 0.9 };
-  const r = await fetchGemini(geminiUrl(mdl), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: genConfig,
-      tools: [{ googleSearch: {} }]
-    })
-  });
-  const { payload: d, text } = await readGeminiResponse(r);
-  S.req++;
-  localStorage.setItem('db12_req', S.req);
-  updateQuota();
-  // Extract grounding sources if available
-  const grounds = d.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-  if (grounds.length > 0) {
-    const sources = grounds.map((g,i) => `[${i+1}] ${g.web?.title || ''} — ${g.web?.uri || ''}`).join('\n');
-    return text + '\n\n---\n**📎 المصادر المستخدمة في البحث:**\n' + sources;
+// ── بحث حي مجاني: Google News RSS + GDELT، من دون خدمة بحث مدفوعة ──
+async function fetchFreeText(url) {
+  const proxies = [
+    'https://api.allorigins.win/get?url=',
+    'https://corsproxy.io/?'
+  ];
+  for (const proxy of proxies) {
+    try {
+      const r = await fetch(proxy + encodeURIComponent(url), { signal: AbortSignal.timeout(12000), cache: 'no-store' });
+      if (!r.ok) continue;
+      const raw = proxy.includes('allorigins') ? (await r.json()).contents : await r.text();
+      if (raw && raw.length > 30) return raw;
+    } catch (_) {}
   }
-  return text;
+  return '';
 }
 
-async function callGeminiWithSearchFallback(prompt, model) {
-  const requested = normalizeGeminiModel(model || DEFAULT_FREE_MODEL);
-  const candidates = [requested, ...GEMINI_FALLBACK_MODELS.filter(m => m !== requested)];
-  let lastError = null;
-  for (const candidate of candidates) {
-    try {
-      return { text: await callGeminiWithSearch(prompt, candidate), model: candidate, grounded: true, fallback: candidate !== requested, searchError: lastError };
-    } catch (error) {
-      lastError = error;
-      if (!shouldTryFallback(error, requested)) break;
-    }
-  }
-  throw new Error('تعذر تنفيذ البحث الحي حالياً. قد يكون الموديل مزدحماً أو تتطلب ميزة Google Search تفعيل الفوترة. جرّب لاحقاً أو استخدم أداة التحليل النصي دون بحث حي.');
+function parseGoogleNewsRss(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  return Array.from(doc.querySelectorAll('item')).slice(0, 35).map(el => {
+    const rawTitle = (el.querySelector('title') || {}).textContent?.trim() || '';
+    const source = (el.querySelector('source') || {}).textContent?.trim() || 'Google News';
+    const title = rawTitle.replace(new RegExp('\\s+-\\s+' + source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '').trim();
+    return {
+      title,
+      link: (el.querySelector('link') || {}).textContent?.trim() || '',
+      source,
+      date: (el.querySelector('pubDate') || {}).textContent?.trim() || '',
+      excerpt: ((el.querySelector('description') || {}).textContent || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600),
+      origin: 'Google News RSS'
+    };
+  }).filter(item => item.title && item.link);
 }
+
+async function fetchGoogleNewsItems(query, when = '1d') {
+  const q = encodeURIComponent(query + ' when:' + when);
+  const url = 'https://news.google.com/rss/search?q=' + q + '&hl=ar&gl=TN&ceid=TN:ar';
+  const xml = await fetchFreeText(url);
+  return xml ? parseGoogleNewsRss(xml) : [];
+}
+
+async function fetchGdeltItems(query, timespan = '24h') {
+  const url = 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(query) +
+    '&mode=artlist&format=json&maxrecords=35&timespan=' + encodeURIComponent(timespan) + '&sort=datedesc';
+  const raw = await fetchFreeText(url);
+  if (!raw) return [];
+  try {
+    const data = JSON.parse(raw);
+    return (data.articles || []).map(article => ({
+      title: article.title || '',
+      link: article.url || '',
+      source: article.domain || 'GDELT',
+      date: article.seendate || '',
+      origin: 'GDELT'
+    })).filter(item => item.title && item.link);
+  } catch (_) {
+    return [];
+  }
+}
+
+
+async function fetchTunisianRssItems() {
+  if (typeof TN_FEEDS === 'undefined') return [];
+  const results = await Promise.allSettled(TN_FEEDS.map(async feed => {
+    const xml = await fetchFreeText(feed.u);
+    if (!xml) return [];
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    return Array.from(doc.querySelectorAll('item')).slice(0, 5).map(el => ({
+      title: ((el.querySelector('title') || {}).textContent || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim(),
+      link: (el.querySelector('link') || {}).textContent?.trim() || '',
+      source: feed.s,
+      date: (el.querySelector('pubDate') || {}).textContent?.trim() || '',
+      excerpt: ((el.querySelector('description') || {}).textContent || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600),
+      origin: 'RSS تونسي مباشر'
+    })).filter(item => item.title && item.link);
+  }));
+  return results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+}
+
+async function enrichLiveItems(items) {
+  const direct = items.filter(item => !item.link.includes('news.google.com')).slice(0, 6);
+  await Promise.allSettled(direct.map(async item => {
+    const html = await fetchFreeText(item.link);
+    if (!html || html.length < 500) return;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,style,nav,header,footer,aside').forEach(el => el.remove());
+    const paragraphs = Array.from(doc.querySelectorAll('article p, main p, p'))
+      .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+      .filter(text => text.length > 60)
+      .slice(0, 4);
+    if (paragraphs.length) item.excerpt = paragraphs.join(' ').slice(0, 1600);
+  }));
+  return items;
+}
+
+async function fetchFreeLiveNews(options = {}) {
+  const query = String(options.liveQuery || 'تونس').trim() || 'تونس';
+  const when = options.liveWhen || '1d';
+  const timespan = options.liveTimespan || '24h';
+  const [googleItems, gdeltItems, tunisianItems] = await Promise.all([
+    fetchGoogleNewsItems(query, when),
+    fetchGdeltItems(query, timespan),
+    ['radar','trend'].includes(options.task) ? fetchTunisianRssItems() : Promise.resolve([])
+  ]);
+  const seen = new Set();
+  const items = googleItems.concat(tunisianItems, gdeltItems).filter(item => {
+    const key = item.title.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 45);
+  return enrichLiveItems(items);
+}
+
+async function callGeminiWithFreeLiveNews(prompt, model, options = {}) {
+  const items = await fetchFreeLiveNews(options);
+  if (!items.length) {
+    throw new Error('تعذر جلب أخبار حية مجانية الآن من Google News RSS وGDELT. أعد المحاولة بعد قليل، أو استخدم رصد RSS.');
+  }
+  const evidence = items.map((item, i) =>
+    '[' + (i + 1) + '] العنوان: ' + item.title + '\nالمصدر: ' + item.source +
+    '\nالتاريخ: ' + (item.date || 'غير مذكور') + (item.excerpt ? '\nمقتطف من المصدر: ' + item.excerpt : '') + '\nالرابط: ' + item.link + '\nطريق الجلب: ' + item.origin
+  ).join('\n\n');
+  const guardedPrompt = prompt + `
+
+# مادة حية مجانية جُلبت الآن
+اعتمد فقط على العناوين والمصادر والتواريخ والروابط التالية. لا تخترع خبرًا أو رقمًا أو تصريحًا أو رابطًا. لا تدّعِ أنك رصدت فيسبوك أو تيك توك أو يوتيوب مباشرة، ولا تخترع أعداد تفاعل أو مشاهدات. إذا كان المطلوب ترندًا، فاستنتجه فقط من تكرار الموضوع في مصادر متعددة وحداثة النشر، وسمّه «موضوعًا متكررًا في التغطية» لا ترند منصات. اذكر رابط كل مصدر تستعمله. إذا لم تكفِ المادة، قل ذلك صراحة.
+
+${evidence}`;
+  const generated = await callGeminiWithFallback(guardedPrompt, model);
+  return { ...generated, grounded: true, liveItems: items.length };
+}
+
 
 async function callGemini(prompt, model) {
   if (!S.key) { openSettings(); throw new Error('أدخل مفتاح Gemini API'); }
@@ -2414,14 +2409,10 @@ async function runEditor() {
   if (mode === 'transcribe') {
     // وضع التفريغ: إذا كان هناك نص أدخله المستخدم → أرسله للتحرير مباشرة
     // إذا كان هناك ملف صوتي → استخدم Web Speech API أولاً
-    const attachedFile = document.getElementById('editor-file-inp')?.files?.[0];
-    if (attachedFile) {
-      if (APP.editorFileProcessing) return toast('جاري تفريغ الملف حالياً...', 'w');
-      if (APP.editorFileReadyName === attachedFile.name) {
-        return toast('اكتمل التفريغ. اضغط «بدء التحرير الصحفي» للمتابعة.', 's');
-      }
+    if (Array.isArray(window.unifiedFileData) && window.unifiedFileData.length) {
+      if (APP.editorFileProcessing) return toast('جاري تفريغ المرفقات حالياً...', 'w');
       APP.editorFileProcessing = true;
-      runSpeechTranscription(attachedFile);
+      runUnifiedTranscription().finally(() => { APP.editorFileProcessing = false; });
       return;
     }
     if (!inp) return toast('أدخل النص المراد تحريره أو ارفق ملفاً صوتياً', 'w');
@@ -2477,6 +2468,8 @@ async function runTranscribeStep1(prompt) {
   if (outT) { outT.innerHTML = '<div class="spin"></div>'; }
   if (outA) { outA.innerHTML = '<span style="color:var(--t3);font-size:12px">اضغط "بدء التحرير الصحفي" بعد اكتمال التفريغ...</span>'; }
   if (wrap) wrap.style.display = 'flex';
+  const transcribeCard = document.getElementById('transcribe-output-card');
+  if (transcribeCard) transcribeCard.style.display = 'block';
   if (editBtn) editBtn.style.display = 'none';
   if (stt)  { stt.className = 'stt loading'; stt.innerHTML = '<div class="spin"></div><span>جاري التفريغ الحرفي...</span>'; stt.style.display = 'flex'; }
   if (btn)  { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جاري التفريغ...'; }
@@ -2501,7 +2494,7 @@ async function runTranscribeStep1(prompt) {
     if (stt) { stt.className = 'stt err'; stt.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>' + e.message + '</span>'; }
     if (outT) outT.innerHTML = '<span style="color:#fca5a5">حدث خطأ: ' + e.message + '</span>';
   } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> تشغيل'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-microphone-lines"></i> تفريغ حرفي'; }
     updateQuota();
   }
 }
@@ -2521,67 +2514,7 @@ async function runEditorialStep2() {
   if (editBtn) { editBtn.disabled = true; editBtn.innerHTML = '<div class="spin"></div> جاري التحرير...'; }
   if (stt) { stt.className = 'stt loading'; stt.innerHTML = '<div class="spin"></div><span>جاري التحرير الصحفي وفق معايير وات...</span>'; stt.style.display = 'flex'; }
 
-  const EDITORIAL_PROMPT = `أنت "محرر أخبار أول" (Senior News Editor) في وكالة تونس إفريقيا للأنباء (وات) وإذاعة ديوان أف أم.
-مهمتك: تحرير مقال إخباري كامل من النص المفرّغ أدناه — بدقة تحريرية عالية لا تتنازل عنها.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-المعايير الإلزامية
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. الاستهلال (Lead): ابدأ بفعل ماضٍ معلوم + الجهة الفاعلة + النتيجة في 30-40 كلمة.
-   القاموس المسموح به: أعلنت / أكّدت / أفادت / أوضحت / كشفت / نفت / أقرّت / طالبت.
-   مثال: "أكّدت الهيئة الوطنية للسلامة الصحية، الثلاثاء، سلامة قطيع الأضاحي على المستوى الوطني."
-   ممنوع: فعل مضارع في استهلال النص (تؤكد / تُعلن) — بدء بظرف — مبني للمجهول.
-
-2. بروتوكول المصدر (الفقرة الثانية حصراً):
-   اذكر الجهة المصدر + نوع الوثيقة (بلاغ / بيان / تصريح / مؤتمر صحفي).
-   مثال: "وأوضح المتحدث، في تصريح خصّ به وكالة وات، أن القرار يدخل حيز التنفيذ من..."
-
-3. المعالجة الرقمية:
-   - العملات الأجنبية: أضف مقابلها بالدينار التونسي بين قوسين.
-   - الأشهر: جانفي · فيفري · مارس · أفريل · ماي · جوان · جويلية · أوت · سبتمبر · أكتوبر · نوفمبر · ديسمبر.
-
-4. الهرم المقلوب الصارم:
-   ف1: الحدث الرئيسي والقرار (30-40 كلمة)
-   ف2: المصدر ونوع الوثيقة (25-35 كلمة)
-   ف3: الأرقام والتواريخ والتفاصيل (40-55 كلمة)
-   ف4+: السياق والخلفيات وردود الفعل (40-55 كلمة)
-   حد أقصى: 3 جمل للفقرة — 20 كلمة للجملة.
-
-5. الممنوعات المطلقة:
-   تم / صودق / أُقر / انعقد / استقبل / الجدير بالذكر / تجدر الإشارة / يسعى جاهداً / مما يثلج / وهو إنجاز / خواتيم مفتوحة / عناوين فرعية داخل النص.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🧠 آلية العمل الداخلي (نفّذها صامتاً قبل الكتابة)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-① استخرج: مَن الفاعل؟ ما القرار/الحدث؟ متى؟ أين؟ الأرقام؟
-② حدد الوثيقة: بلاغ / بيان / تصريح / مؤتمر صحفي؟
-③ صحح الأشهر: أبريل→أفريل | مايو→ماي | يونيو→جوان | يوليو→جويلية | أغسطس→أوت
-④ العملات الأجنبية: أضف مقابلها بالدينار التونسي.
-⑤ رتّب الهرم: ف1=القرار الرئيسي، ف2=المصدر+الوثيقة، ف3+= التفاصيل+السياق.
-⑥ صُغ الاستهلال: فعل ماضٍ معلوم + فاعل محدد + النتيجة (أعلنت / أكّدت / أفادت / أوضحت / كشف / نفى). لا مضارع ولا ظرف في بداية النص.
-⑦ اربط أفكار كل فقرة بالحال الوصفي: مضيفاً / مشيراً / مؤكداً / لافتاً / نافياً / مطالباً / داعياً — بدل كتابة جمل منفصلة منتهية بنقطة عن نفس الفاعل.
-⑧ راجع: هل المبني للمجهول غائب؟ هل كل جملة ≤ 20 كلمة؟ هل الممنوعات غائبة؟ هل أضفت معلومة ليست في المصدر؟ → احذفها.
-⑨ اكتب المخرجات وفق الهيكل أدناه فقط.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-هيكل المخرجات الإلزامي
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-~~المقال الإخباري~~ تحرير مقال جديد (حمدي)
-(العنوان المقترح 1)
-(العنوان المقترح 2)
-(العنوان المقترح 3)
-(العنوان المقترح 4)
-(العنوان المقترح 5)
-
-(الفقرة 1: الاستهلال — فعل ماضٍ معلوم + فاعل + نتيجة)
-(الفقرة 2: المصدر + طبيعة الوثيقة)
-(الفقرة 3: الأرقام والتفاصيل)
-(الفقرة 4+: السياق والخلفيات)
-
-النص المفرّغ المراد تحريره:
-${transcribed}`;
+  const EDITORIAL_PROMPT = HAMDI_EDITORIAL_PROMPT + '\n\n# المادة الخام\n' + transcribed;
 
   try {
     const generated = await callTextProvider(EDITORIAL_PROMPT, model, { task: 'editorial' });
@@ -2599,6 +2532,268 @@ ${transcribed}`;
     updateQuota();
   }
 }
+
+
+// ━━ مرفقات متعددة وتسجيل مباشر في نافذة الإنتاج ━━
+window.unifiedFileData = [];
+let directRecorder = null;
+let directRecordStream = null;
+let directRecordChunks = [];
+let directRecordTimer = null;
+let directRecordStartedAt = 0;
+
+function unifiedFileKind(file) {
+  if (file.type.startsWith('audio/')) return 'audio';
+  if (file.type.startsWith('video/')) return 'video';
+  if (file.type.startsWith('image/')) return 'image';
+  if (articleFileIsText(file)) return 'text';
+  return 'document';
+}
+
+function renderUnifiedFiles() {
+  const list = document.getElementById('unified-files-list');
+  const wrap = document.getElementById('editor-attach-wrap');
+  const nameEl = document.getElementById('editor-file-name');
+  const files = window.unifiedFileData || [];
+  if (wrap) wrap.style.display = files.length ? 'block' : 'none';
+  if (nameEl) nameEl.textContent = files.length ? files.length + ' ملفاً مرفقاً — اختر المهمة بالزر المناسب' : 'لا توجد ملفات مرفقة';
+  if (!list) return;
+  if (!files.length) { list.style.display = 'none'; list.innerHTML = ''; return; }
+  const icons = { audio:'music', video:'film', image:'image', text:'file-lines', document:'file-pdf' };
+  const labels = { audio:'تسجيل', video:'فيديو', image:'صورة', text:'نص', document:'وثيقة' };
+  list.style.display = 'block';
+  list.innerHTML = files.map((f, i) =>
+    '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:12px">' +
+    '<i class="fa-solid fa-' + (icons[f.kind] || 'file') + '" style="color:#93c5fd"></i>' +
+    '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + articleSafeFileName(f.name) + '</span>' +
+    '<span style="color:var(--t3)">' + (labels[f.kind] || 'ملف') + ' · ' + ((f.size || 0) / 1024 / 1024).toFixed(2) + ' MB</span>' +
+    '<button class="btn btn-danger" style="font-size:10px;padding:4px 8px" onclick="removeUnifiedFile(' + i + ')"><i class="fa-solid fa-xmark"></i></button></div>'
+  ).join('');
+  const firstAudio = files.find(f => f.kind === 'audio' || f.kind === 'video');
+  if (firstAudio?.file) {
+    const url = URL.createObjectURL(firstAudio.file);
+    ['editor-audio-player','transcribe-audio-player'].forEach(id => { const player = document.getElementById(id); if (player) player.src = url; });
+    ['editor-audio-wrap','transcribe-audio-wrap'].forEach(id => document.getElementById(id)?.classList.add('visible'));
+    ['editor-audio-label','transcribe-audio-label'].forEach(id => { const label = document.getElementById(id); if (label) label.textContent = firstAudio.name; });
+  }
+}
+
+async function addUnifiedFiles(fileList) {
+  const incoming = Array.from(fileList || []);
+  if (!incoming.length) return;
+  const existing = new Set(window.unifiedFileData.map(f => f.name + ':' + f.size));
+  const fresh = incoming.filter(f => !existing.has(f.name + ':' + f.size));
+  if (window.unifiedFileData.length + fresh.length > 12) return toast('يمكن إرفاق حتى 12 ملفاً في النافذة الواحدة', 'w');
+  const tooBig = fresh.find(f => f.size > 100 * 1024 * 1024);
+  if (tooBig) return toast('الملف «' + tooBig.name + '» أكبر من 100MB', 'w');
+  const total = window.unifiedFileData.reduce((sum, f) => sum + (f.size || 0), 0) + fresh.reduce((sum, f) => sum + f.size, 0);
+  if (total > 250 * 1024 * 1024) return toast('الحجم الإجمالي للمرفقات يتجاوز 250MB', 'w');
+  try {
+    const loaded = await Promise.all(fresh.map(async file => {
+      const data = await readArticleFile(file);
+      return { ...data, kind: unifiedFileKind(file), file };
+    }));
+    window.unifiedFileData = window.unifiedFileData.concat(loaded);
+    window._transcribedText = '';
+    renderUnifiedFiles();
+    toast('تم إرفاق ' + loaded.length + ' ملفاً. اختر الآن: تفريغ، مقال، عناوين، أو فلاش', 's');
+  } catch(e) {
+    toast(e.message || 'تعذر قراءة أحد الملفات', 'w');
+  }
+}
+
+async function handleUnifiedFiles(input) {
+  await addUnifiedFiles(input?.files || []);
+  if (input) input.value = '';
+}
+
+function removeUnifiedFile(index) {
+  window.unifiedFileData.splice(index, 1);
+  window._transcribedText = '';
+  renderUnifiedFiles();
+}
+
+function clearUnifiedFiles() {
+  window.unifiedFileData = [];
+  window._transcribedText = '';
+  const input = document.getElementById('editor-file-inp');
+  if (input) input.value = '';
+  renderUnifiedFiles();
+  ['editor-audio-wrap','transcribe-audio-wrap'].forEach(id => document.getElementById(id)?.classList.remove('visible'));
+  ['editor-audio-player','transcribe-audio-player'].forEach(id => { const player = document.getElementById(id); if (player) player.src = ''; });
+}
+
+async function toggleDirectRecording() {
+  const btn = document.getElementById('btn-direct-record');
+  const status = document.getElementById('direct-record-status');
+  if (directRecorder && directRecorder.state === 'recording') {
+    directRecorder.stop();
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    return toast('التسجيل المباشر غير متاح في هذا المتصفح. افتح التطبيق في متصفح حديث واسمح بالميكروفون.', 'w');
+  }
+  try {
+    directRecordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    directRecordChunks = [];
+    directRecorder = new MediaRecorder(directRecordStream);
+    directRecorder.ondataavailable = e => { if (e.data && e.data.size) directRecordChunks.push(e.data); };
+    directRecorder.onstop = async () => {
+      clearInterval(directRecordTimer);
+      directRecordStream?.getTracks().forEach(track => track.stop());
+      const mimeType = directRecorder.mimeType || 'audio/webm';
+      const ext = mimeType.includes('mp4') ? 'm4a' : (mimeType.includes('ogg') ? 'ogg' : 'webm');
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      const file = new File([new Blob(directRecordChunks, { type: mimeType })], 'تسجيل مباشر ' + stamp + '.' + ext, { type: mimeType });
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-circle"></i> تسجيل مباشر';
+      if (status) status.textContent = 'انتهى التسجيل — يبدأ التفريغ الحرفي الآن';
+      directRecorder = null;
+      await addUnifiedFiles([file]);
+      runEditor();
+    };
+    directRecorder.start();
+    directRecordStartedAt = Date.now();
+    if (btn) btn.innerHTML = '<i class="fa-solid fa-stop"></i> إيقاف التسجيل';
+    const tick = () => {
+      const seconds = Math.floor((Date.now() - directRecordStartedAt) / 1000);
+      const mm = String(Math.floor(seconds / 60)).padStart(2,'0');
+      const ss = String(seconds % 60).padStart(2,'0');
+      if (status) status.textContent = '● يسجّل الآن ' + mm + ':' + ss;
+    };
+    tick();
+    directRecordTimer = setInterval(tick, 500);
+  } catch(e) {
+    toast('تعذر فتح الميكروفون. اسمح للمتصفح باستعمال الميكروفون ثم أعد المحاولة.', 'w');
+  }
+}
+
+async function runUnifiedTranscription() {
+  const files = window.unifiedFileData || [];
+  const wrap = document.getElementById('transcribe-wrap');
+  const outT = document.getElementById('out-transcribe');
+  const stt = document.getElementById('stt-editor');
+  const editBtn = document.getElementById('btn-editorial-edit');
+  const model = document.getElementById('editor-model')?.value || DEFAULT_FREE_MODEL;
+  if (wrap) wrap.style.display = 'flex';
+  const tc = document.getElementById('transcribe-output-card');
+  if (tc) tc.style.display = 'block';
+  if (editBtn) editBtn.style.display = 'none';
+  const sections = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const label = 'الملف ' + (i + 1) + ' من ' + files.length + ': ' + f.name;
+      if (stt) { stt.className = 'stt loading'; stt.innerHTML = '<div class="spin"></div><span>جاري تفريغ ' + label + '...</span>'; stt.style.display = 'flex'; }
+      let text = '';
+      if (f.kind === 'audio' || f.kind === 'video') {
+        text = await runSpeechTranscription(f.file, { collectOnly:true, label });
+      } else if (f.kind === 'text') {
+        text = String(f.data || '');
+      } else {
+        const prompt = 'استخرج النص الموجود في هذا الملف حرفيًا كما هو، دون تلخيص أو إعادة صياغة أو إضافة أو تعليق. حافظ على ترتيب النص والأسماء والأرقام والعناوين. إذا كان الملف صورة بيان أو وثيقة PDF، انسخ كل النص المقروء فقط.';
+        const generated = await callGeminiPartsWithFallback([
+          { text: prompt },
+          { inlineData: { mimeType: f.mimeType || 'application/octet-stream', data: f.data } }
+        ], model);
+        text = generated.text || '';
+      }
+      sections.push(files.length > 1 ? '### ' + f.name + '\n\n' + text.trim() : text.trim());
+      if (outT) outT.innerHTML = renderMD(sections.join('\n\n'));
+    }
+    window._transcribedText = sections.join('\n\n');
+    if (outT) outT.innerHTML = renderMD(window._transcribedText);
+    autoArchive(window._transcribedText, 'transcribe');
+    if (stt) { stt.className = 'stt ok'; stt.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>✅ اكتمل تفريغ ' + files.length + ' ملفاً — اختر الآن المقال أو العناوين أو الفلاش</span>'; }
+    if (editBtn) editBtn.style.display = 'flex';
+  } catch(e) {
+    if (stt) { stt.className = 'stt err'; stt.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>' + e.message + '</span>'; stt.style.display = 'flex'; }
+  }
+}
+
+async function callUnifiedProvider(prompt, model) {
+  const files = window.unifiedFileData || [];
+  const hasTranscription = Boolean((window._transcribedText || '').trim());
+  const usable = hasTranscription ? files.filter(f => f.kind !== 'audio' && f.kind !== 'video') : files;
+  const binary = usable.filter(f => f.kind !== 'text');
+  const textFiles = usable.filter(f => f.kind === 'text');
+  let fullPrompt = prompt;
+  if (textFiles.length) {
+    fullPrompt += '\n\n# ملفات نصية مرفقة\n' + textFiles.map(f => '--- ' + f.name + ' ---\n' + f.data).join('\n\n');
+  }
+  if (!binary.length) return callTextProvider(fullPrompt, model, { task:'unified' });
+  const parts = [{ text: fullPrompt + '\n\n# المرفقات التالية جزء من المادة الخام' }];
+  binary.forEach(f => {
+    parts.push({ text: '\n--- ملف مرفق: ' + f.name + ' ---' });
+    parts.push({ inlineData: { mimeType: f.mimeType || 'application/octet-stream', data: f.data } });
+  });
+  const geminiModel = model;
+  return callGeminiPartsWithFallback(parts, geminiModel);
+}
+
+// ━━ نافذة الإنتاج الموحدة: كل زر ينفذ مهمة واحدة فقط ━━
+function getUnifiedMaterial() {
+  const transcribed = (window._transcribedText || '').trim();
+  const input = (document.getElementById('editor-input')?.value || '').trim();
+  return transcribed || input;
+}
+
+async function runUnifiedTask(kind) {
+  const material = getUnifiedMaterial() || 'المادة موجودة في المرفقات التالية.';
+  if (!getUnifiedMaterial() && !(window.unifiedFileData || []).length) {
+    return toast('أدخل النص أو أرفق ملفاً أو سجّل مباشرة أولاً', 'w');
+  }
+  const model = document.getElementById('editor-model')?.value || DEFAULT_FREE_MODEL;
+  if (!canRunTextModel(model)) { openSettings(); return; }
+
+  const config = {
+    article: { btn:'btn-unified-article', out:'out-editorial', card:null, label:'المقال والعناوين', archive:'مقال' },
+    headlines: { btn:'btn-unified-headlines', out:'out-unified-headlines', card:'unified-headlines-card', label:'العناوين', archive:'عناوين' },
+    flash: { btn:'btn-unified-flash', out:'out-unified-flash', card:'unified-flash-card', label:'الفلاش', archive:'فلاش' }
+  }[kind];
+  if (!config) return;
+
+  let prompt = '';
+  if (kind === 'article') {
+    const cnt = document.getElementById('editor-article-count')?.value || '1';
+    const basePrompt = HAMDI_EDITORIAL_PROMPT;
+    const articlePrompt = cnt === '1' ? basePrompt : basePrompt + '\n\n# عدد المقالات المطلوبة\nطبّق البرومبت أعلاه كاملًا لإنتاج ' + cnt + ' مقالات مستقلة من المادة الخام نفسها، كل مقال بزاوية إخبارية مختلفة فعلًا لا بمجرد تغيير الصياغة. كرّر قالب الإخراج كاملًا لكل مقال، بما فيه توقيع «تحرير: (حمدي)» والعناوين السبعة، وافصل بين المقالات بسطر يحتوي على --- فقط. لا تضف أي معلومة من خارج المادة الخام، ولا تكرّر الزاوية نفسها بين المقالات.';
+    prompt = articlePrompt + '\n\n# المادة الخام\n' + material;
+  } else if (kind === 'headlines') {
+    prompt = PROMPTS.headlines + '\n\n# المادة الخام\n' + material;
+  } else if (kind === 'flash') {
+    prompt = PROMPTS.flash + '\n\n' + material;
+  }
+
+  const btn = document.getElementById(config.btn);
+  const out = document.getElementById(config.out);
+  const stt = document.getElementById('stt-editor');
+  const wrap = document.getElementById('transcribe-wrap');
+  if (kind === 'article' && wrap) { wrap.style.display = 'flex'; const tc = document.getElementById('transcribe-output-card'); if (tc) tc.style.display = window._transcribedText ? 'block' : 'none'; }
+  if (config.card) document.getElementById(config.card).style.display = 'block';
+  if (out) out.innerHTML = '<div class="spin"></div>';
+  if (stt) { stt.className = 'stt loading'; stt.innerHTML = '<div class="spin"></div><span>جاري إعداد ' + config.label + '...</span>'; stt.style.display = 'flex'; }
+  const origHTML = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جاري العمل...'; }
+
+  try {
+    const generated = await callUnifiedProvider(prompt, model);
+    const result = generated.text.trim();
+    if (out) out.innerHTML = renderMD ? renderMD(result) : result;
+    autoArchive(result, config.archive);
+    if (stt) { stt.className = 'stt ok'; stt.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>✅ اكتمل إعداد ' + config.label + ' عبر ' + providerLabel(generated) + '</span>'; setTimeout(() => { if (stt) stt.style.display = 'none'; }, 3000); }
+    if (out) out.scrollIntoView({ behavior:'smooth', block:'center' });
+  } catch(e) {
+    if (out) out.innerHTML = '<span style="color:#fca5a5">حدث خطأ: ' + e.message + '</span>';
+    if (stt) { stt.className = 'stt err'; stt.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>' + e.message + '</span>'; stt.style.display = 'flex'; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = origHTML; }
+    updateQuota();
+  }
+}
+
+function runUnifiedArticle() { return runUnifiedTask('article'); }
+function runUnifiedHeadlines() { return runUnifiedTask('headlines'); }
+function runUnifiedFlash() { return runUnifiedTask('flash'); }
 
 // ━━ تفريغ الملف الصوتي الكامل عبر مقاطع متتابعة وتجميع آمن ━━
 const AUDIO_CHUNK_SECONDS = 120;
@@ -2711,7 +2906,7 @@ function mergeTranscriptChunks(chunks) {
 
 function sleepMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-async function runSpeechTranscription(file) {
+async function runSpeechTranscription(file, options = {}) {
   const wrap = document.getElementById('transcribe-wrap');
   const outT = document.getElementById('out-transcribe');
   const outA = document.getElementById('out-editorial');
@@ -2726,20 +2921,19 @@ async function runSpeechTranscription(file) {
   }
   if (wrap) wrap.style.display = 'flex';
   if (editBtn) editBtn.style.display = 'none';
-  if (outA) outA.innerHTML = '<span style="color:var(--t3);font-size:12px">اضغط "بدء التحرير الصحفي" بعد اكتمال التفريغ...</span>';
+  if (outA && !options.collectOnly) outA.innerHTML = '<span style="color:var(--t3);font-size:12px">اختر بعد اكتمال التفريغ: مقال وعناوين، عناوين فقط، أو فلاش.</span>';
   if (outT) outT.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><div class="spin"></div><span>جاري تجهيز التسجيل الكامل...</span></div>';
   if (stt) { stt.className = 'stt loading'; stt.innerHTML = '<div class="spin"></div><span>جاري تقسيم التسجيل وقراءة جميع المقاطع...</span>'; stt.style.display = 'flex'; }
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جاري التفريغ الكامل...'; }
   try {
     const selectedModel = document.getElementById('editor-model')?.value || window._geminiWorkingModel || DEFAULT_FREE_MODEL;
-    const audioModel = isQwenArticleModel(selectedModel) ? DEFAULT_FREE_MODEL : selectedModel;
-    if (isQwenArticleModel(selectedModel)) toast('التفريغ الصوتي يعمل عبر Gemini؛ Qwen مخصص للمسارات النصية.', 'w');
+    const audioModel = selectedModel;
     const chunks = await buildFullAudioChunks(file);
     const transcripts = [];
     let usedFallback = false;
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
-      if (stt) stt.innerHTML = '<div class="spin"></div><span>جاري تفريغ المقطع ' + (i + 1) + ' من ' + chunks.length + ' — لن يتم اعتماد النتيجة قبل اكتمال التسجيل كله...</span>';
+      if (stt) stt.innerHTML = '<div class="spin"></div><span>' + (options.label ? options.label + ' — ' : '') + 'جاري تفريغ المقطع ' + (i + 1) + ' من ' + chunks.length + '...</span>';
       const base64 = await audioBlobToBase64(chunk.blob);
       const prompt = `أنت مسؤول عن التفريغ الحرفي الكامل لتسجيل صوتي. هذا هو المقطع ${i + 1} من ${chunks.length}. فرّغ كل الكلام المسموع في هذا المقطع فقط، دون تلخيص أو حذف أو إعادة صياغة أو تعليق. حافظ على العربية التونسية والأسماء والأرقام والتكرار. لا تكتب عنواناً ولا مقدمة ولا عبارة مثل "إليك التفريغ". إذا بدأ المقطع أو انتهى وسط جملة، اكتب الكلام كما هو دون تخمين.`;
       const generated = await callGeminiAudioWithFallback(prompt, base64, chunk.mimeType, audioModel);
@@ -2749,16 +2943,20 @@ async function runSpeechTranscription(file) {
     }
     const transcribed = mergeTranscriptChunks(transcripts);
     if (!transcribed) throw new Error('لم يُكشف عن محتوى صوتي في التسجيل الكامل');
-    window._transcribedText = transcribed;
-    APP.editorFileReadyName = file.name;
-    if (outT) outT.innerHTML = typeof renderMD === 'function' ? renderMD(transcribed) : transcribed;
-    if (stt) { stt.className = 'stt ok'; stt.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>✅ اكتمل التفريغ الكامل للتسجيل (' + chunks.length + ' مقطع)' + (usedFallback ? ' عبر نموذج بديل' : '') + ' — اضغط "تحرير صحفي" للمتابعة</span>'; }
-    if (editBtn) { editBtn.style.display = 'flex'; setTimeout(() => editBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
+    if (!options.collectOnly) {
+      window._transcribedText = transcribed;
+      APP.editorFileReadyName = file.name;
+      if (outT) outT.innerHTML = typeof renderMD === 'function' ? renderMD(transcribed) : transcribed;
+      if (stt) { stt.className = 'stt ok'; stt.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>✅ اكتمل التفريغ الحرفي (' + chunks.length + ' مقطع)' + (usedFallback ? ' عبر نموذج بديل' : '') + '</span>'; }
+      if (editBtn) { editBtn.style.display = 'flex'; setTimeout(() => editBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
+    }
+    return transcribed;
   } catch (err) {
     const message = String(err?.message || err || 'تعذر تفريغ التسجيل');
     if (outT) outT.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3)"><div style="color:#fca5a5;font-weight:700;margin-bottom:6px"><i class="fa-solid fa-circle-exclamation"></i> لم يكتمل التفريغ</div><div style="font-size:12px;color:var(--t2);line-height:1.9">' + message + '</div><div style="font-size:11px;color:var(--t3);margin-top:8px">لم يتم اعتماد تفريغ جزئي. أعد المحاولة بملف WAV أو MP3 واضح، أو تحقق من مفتاح Gemini والحصة.</div></div>';
     if (stt) { stt.className = 'stt err'; stt.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>' + message + '</span>'; }
     if (/403|مرفوض|denied access/i.test(message)) updateBanner();
+    if (options.collectOnly) throw err;
   } finally {
     APP.editorFileProcessing = false;
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> تشغيل'; }
@@ -2886,11 +3084,10 @@ function runArticle() {
   setStt('article', attachments.length ? '📎 جارٍ دمج ' + attachments.length + ' ملفاً في المقال...' : '✍️ جارٍ كتابة المقال...', 'loading');
   hideOut('article');
 
-  const articlePrompt = (PROMPTS && PROMPTS.article) ? PROMPTS.article : '';
-  const userText = inp
-    ? 'اكتب ' + cnt + ' مقالاً إخبارياً متكاملاً عن:\n' + inp
-    : 'لا يوجد نص تمهيدي. استخرج الوقائع من المرفقات وحدها، ثم اكتب ' + cnt + ' مقالاً إخبارياً متكاملاً جاهزاً للنشر.';
-  const intro = inp ? '\n\nالتوجيه أو النص التمهيدي من المستخدم:\n' + inp : '\n\nالمادة المصدرية موجودة في المرفقات فقط؛ لا تطلب نصاً إضافياً ولا تخترع معلومات غير واردة فيها.';
+  const baseArticlePrompt = (PROMPTS && PROMPTS.article) ? PROMPTS.article : '';
+  const articlePrompt = cnt === '1' ? baseArticlePrompt : baseArticlePrompt + '\n\n# عدد المقالات المطلوبة\nطبّق البرومبت أعلاه كاملًا لإنتاج ' + cnt + ' مقالات مستقلة من المادة الخام نفسها، كل مقال بزاوية إخبارية مختلفة فعلًا لا بمجرد تغيير الصياغة. كرّر قالب الإخراج كاملًا لكل مقال، بما فيه توقيع «تحرير: (حمدي)» والعناوين السبعة، وافصل بين المقالات بسطر يحتوي على --- فقط. لا تضف أي معلومة من خارج المادة الخام، ولا تكرّر الزاوية نفسها بين المقالات.';
+  const userText = inp ? '# المادة الخام\n' + inp : '# المادة الخام\nالمادة موجودة في المرفقات التالية فقط.';
+  const intro = '';
 
   (async () => {
     try {
@@ -2898,20 +3095,19 @@ function runArticle() {
       let usedFallback = false;
       const hasBinary = attachments.some(file => file.type !== 'text');
       if (attachments.length && hasBinary) {
-        const parts = [{ text: articlePrompt + '\n\n' + userText + intro + '\n\nاقرأ جميع المرفقات التالية باعتبارها مادة مصدرية واحدة، واربط الوقائع المتطابقة، وميّز التناقضات دون اختلاق حل لها:' }];
+        const parts = [{ text: articlePrompt + '\n\n' + userText + intro + '\n\nالمرفقات التالية جزء من المادة الخام:' }];
         attachments.forEach(file => {
           if (file.type === 'text') parts.push({ text: '\n--- ملف نصي: ' + file.name + ' ---\n' + file.data });
           else parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
         });
-        const attachmentModel = isQwenArticleModel(model) ? DEFAULT_FREE_MODEL : model;
-        if (isQwenArticleModel(model)) toast('المرفقات الصوتية أو المرئية أو الوثائق ستُعالج عبر Gemini؛ Qwen مخصص للنصوص.', 'w');
+        const attachmentModel = model;
         const generated = await callGeminiPartsWithFallback(parts, attachmentModel);
         result = generated.text;
         usedFallback = generated.fallback;
         if (generated.fallback) setStt('article', '✅ تمت المعالجة عبر ' + (generated.model || 'Flash') + ' بعد تعذر الموديل المختار', 'ok');
       } else if (attachments.length) {
         const material = attachments.map((file, index) => '\n--- المرفق ' + (index + 1) + ': ' + file.name + ' ---\n' + file.data).join('\n');
-        const generated = await callArticleProvider(articlePrompt + '\n\n' + userText + intro + '\n\nجميع المرفقات النصية:\n' + material, model);
+        const generated = await callArticleProvider(articlePrompt + '\n\n' + userText + intro + '\n\nالمرفقات النصية جزء من المادة الخام:\n' + material, model);
         result = generated.text;
         usedFallback = generated.fallback;
         if (generated.fallback) setStt('article', '✅ تمت الكتابة عبر ' + (generated.model || 'Flash') + ' بعد تعذر الموديل المختار', 'ok');
@@ -3024,10 +3220,10 @@ function runProfile() {
   const btn = document.getElementById('btn-profile');
   const origHTML = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جارٍ البحث...'; }
-  setStt('profile', 'جارٍ البحث عبر Google Search...', 'loading');
+  setStt('profile', 'جارٍ جلب المصادر الحية المجانية...', 'loading');
   hideOut('profile');
   const fullPrompt = PROMPTS.profile + ' **' + n + '**\n\n> تاريخ الطلب: ' + today;
-  callTextProvider(fullPrompt, model, { search: true, task: 'profile' })
+  callTextProvider(fullPrompt, model, { search: true, task: 'profile', liveQuery: n, liveWhen: '30d', liveTimespan: '30d' })
     .then(generated => {
       const res = generated.text;
       showOut('profile', renderMD(res));
@@ -3048,6 +3244,11 @@ function clearTool(name) {
   if (inp) inp.value = '';
   hideOut(name); hideStt(name);
   // إخفاء منطقة الملاحظات عند المسح
+  if (name === 'editor') {
+    clearUnifiedFiles();
+    ['transcribe-wrap','unified-headlines-card','unified-flash-card'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    ['out-transcribe','out-editorial','out-unified-headlines','out-unified-flash'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  }
   if (name === 'article') {
     const rz = document.getElementById('article-revise-zone');
     const notes = document.getElementById('article-notes');
@@ -3433,7 +3634,6 @@ function openSettings() {
   const inp = document.getElementById('gemini-key-inp');
   if (inp) inp.value = S.key;
   updateKeyStt();
-  updateQwenUI();
   document.getElementById('settings-overlay').classList.add('open');
 }
 function closeSettings() { document.getElementById('settings-overlay').classList.remove('open'); }
@@ -3457,39 +3657,6 @@ function clearKey() {
   updateKeyStt(); updateBanner();
   toast('تم مسح المفتاح القديم. أدخل مفتاحاً جديداً ثم احفظه.', 'w');
 }
-function saveOpenRouterSettings() {
-  const key = (document.getElementById('openrouter-key-inp')?.value || '').trim();
-  const enabled = Boolean(document.getElementById('qwen-article-enabled')?.checked);
-  if (enabled && !key && !S.orKey) return toast('أدخل مفتاح OpenRouter قبل تفعيل Qwen', 'w');
-  if (key) { S.orKey = key; storageSet('desk_or_key', key); }
-  // حفظ مفتاح جديد يعني تفعيل Qwen للمقالات تلقائياً؛ التعطيل الصريح يتم عبر زر المسح.
-  S.qwenEnabled = Boolean(S.orKey) && (enabled || Boolean(key));
-  storageSet('desk_qwen_enabled', S.qwenEnabled ? '1' : '0');
-  updateQwenUI();
-  toast(S.qwenEnabled ? '✅ تم تفعيل Qwen للمهام النصية' : 'تم حفظ إعدادات OpenRouter مع إبقاء Qwen معطلاً', 's');
-}
-function clearOpenRouterKey() {
-  S.orKey = '';
-  S.qwenEnabled = false;
-  try { localStorage.removeItem('desk_or_key'); localStorage.removeItem('desk_qwen_enabled'); } catch (_) {}
-  const input = document.getElementById('openrouter-key-inp');
-  if (input) input.value = '';
-  updateQwenUI();
-  toast('تم مسح مفتاح OpenRouter وتعطيل Qwen. Gemini Flash لم يتأثر.', 'w');
-}
-async function runOpenRouterDiagnostic() {
-  if (!S.orKey) return toast('أدخل مفتاح OpenRouter أولاً', 'w');
-  qwenStatus('جارٍ فحص مفتاح OpenRouter دون توليد مقال...', 'loading');
-  try {
-    const response = await fetch(`${OPENROUTER_API_BASE}/key`, { headers: { Authorization: `Bearer ${S.orKey}` }, cache: 'no-store' });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error?.message || `HTTP ${response.status}`);
-    qwenStatus('✅ مفتاح OpenRouter صالح. لم يتم استهلاك طلب توليد.', 'ok');
-  } catch (error) {
-    qwenStatus('❌ تعذر التحقق من مفتاح OpenRouter: ' + error.message, 'err');
-  }
-}
-
 function updateKeyStt() {
   const el = document.getElementById('key-stt');
   if (el) el.innerHTML = S.key
@@ -3664,7 +3831,7 @@ function toggleTheme() {
 //  RADAR إخباري — PROMPTS + FUNCTIONS
 // ══════════════════════════════════════════════════
 const RADAR_PROMPTS = {
-  all: `أنت رادار إخباري متخصص في الإعلام التونسي. مهمتك مسح المواقع والإذاعات التونسية الآن عبر Google Search واستخراج أحدث الأخبار العاجلة.
+  all: `أنت رادار إخباري متخصص في الإعلام التونسي. مهمتك مسح المواقع والإذاعات التونسية الآن من المادة الحية المرفقة واستخراج أحدث الأخبار العاجلة.
 
 🔴 تعليمات المسح:
 - ابحث الآن في: موزاييك أف أم، ديوان أف أم، الشروق، التونسية، وات، بوابة تونس، الصحافة، كابيتال أف أم، إكسبريس أف أم، جوهرة أف أم، الحوار التونسي، نسمة، هاني بريس، تونس نيوز.
@@ -3692,25 +3859,25 @@ const RADAR_PROMPTS = {
 ## 📊 خلاصة المشهد الإخباري
 جملتان تُلخصان أبرز التيارات المهيمنة على المشهد الإخباري التونسي الآن.`,
 
-  politics: `أنت رادار إخباري. ابحث الآن عبر Google Search في المواقع التونسية عن: "تونس سياسة حكومة رئاسة 2026" و"قيس سعيد تصريح اليوم" و"حكومة تونس قرار اليوم".
+  politics: `أنت رادار إخباري. ابحث الآن من المادة الحية المرفقة في المواقع التونسية عن: "تونس سياسة حكومة رئاسة 2026" و"قيس سعيد تصريح اليوم" و"حكومة تونس قرار اليوم".
 استخرج أحدث 8 أخبار سياسية وحكومية خلال الساعات الأخيرة بنفس التنسيق (مصدر + وقت + ملخص) + 3 زوايا صحفية سياسية مبتكرة.`,
 
-  economy: `أنت رادار إخباري. ابحث الآن عبر Google Search عن: "تونس اقتصاد دينار أسعار 2026" و"بنك مركزي تونس" و"استثمار تونس اليوم".
+  economy: `أنت رادار إخباري. ابحث الآن من المادة الحية المرفقة عن: "تونس اقتصاد دينار أسعار 2026" و"بنك مركزي تونس" و"استثمار تونس اليوم".
 استخرج أحدث 8 أخبار اقتصادية بنفس التنسيق + 3 زوايا اقتصادية مبتكرة.`,
 
-  security: `أنت رادار إخباري. ابحث الآن عبر Google Search عن: "أمن تونس اليوم" و"وزارة الداخلية تونس" و"قضاء تونس حكم اليوم".
+  security: `أنت رادار إخباري. ابحث الآن من المادة الحية المرفقة عن: "أمن تونس اليوم" و"وزارة الداخلية تونس" و"قضاء تونس حكم اليوم".
 استخرج أحدث 8 أخبار أمنية وقضائية بنفس التنسيق + 3 زوايا مبتكرة.`,
 
-  social: `أنت رادار إخباري. ابحث الآن عبر Google Search عن: "مجتمع تونس اليوم" و"بيئة صحة تونس 2026" و"تونسيون اليوم".
+  social: `أنت رادار إخباري. ابحث الآن من المادة الحية المرفقة عن: "مجتمع تونس اليوم" و"بيئة صحة تونس 2026" و"تونسيون اليوم".
 استخرج أحدث 8 أخبار اجتماعية وبيئية بنفس التنسيق + 3 زوايا مبتكرة.`,
 
-  sports: `أنت رادار إخباري. ابحث الآن عبر Google Search عن: "رياضة تونس اليوم" و"كرة قدم تونسية نتائج" و"المنتخب التونسي".
+  sports: `أنت رادار إخباري. ابحث الآن من المادة الحية المرفقة عن: "رياضة تونس اليوم" و"كرة قدم تونسية نتائج" و"المنتخب التونسي".
 استخرج أحدث 8 أخبار رياضية بنفس التنسيق + 3 زوايا رياضية مبتكرة.`,
 
-  culture: `أنت رادار إخباري. ابحث الآن عبر Google Search عن: "ثقافة فنون تونس اليوم" و"مهرجان تونسي 2026" و"فنان تونسي".
+  culture: `أنت رادار إخباري. ابحث الآن من المادة الحية المرفقة عن: "ثقافة فنون تونس اليوم" و"مهرجان تونسي 2026" و"فنان تونسي".
 استخرج أحدث 8 أخبار ثقافية وفنية بنفس التنسيق + 3 زوايا ثقافية مبتكرة.`,
 
-  angles: `أنت محرر تحقيقي خبير في الصحافة التونسية. ابحث الآن عبر Google Search في المواقع التونسية عن أبرز الأحداث الجارية.
+  angles: `أنت محرر تحقيقي خبير في الصحافة التونسية. ابحث الآن من المادة الحية المرفقة في المواقع التونسية عن أبرز الأحداث الجارية.
 
 ## 💡 10 زوايا صحفية مبتكرة وغير مألوفة
 
@@ -3755,16 +3922,16 @@ async function runRadar(isAuto) {
   const btn   = document.getElementById('btn-radar');
   const origHTML = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جارٍ المسح...'; }
-  setStt('radar', isAuto ? '⏱️ تحديث تلقائي جارٍ...' : '📡 جارٍ مسح المواقع الإخبارية التونسية عبر Google Search...', 'loading');
+  setStt('radar', isAuto ? '⏱️ تحديث تلقائي جارٍ...' : '📡 جارٍ جلب أحدث الأخبار التونسية مجانًا...', 'loading');
   hideOut('radar');
   const now = new Date().toLocaleString('ar-TN', {weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
   const prompt = RADAR_PROMPTS[cat] + '\n\n> ⏰ تاريخ ووقت المسح: ' + now + ' — استخرج فقط الأخبار التي نُشرت خلال الساعات الأخيرة. رتّب من الأحدث والأهم.';
   try {
-    const generated = await callTextProvider(prompt, model, { search: true, task: 'radar' });
+    const generated = await callTextProvider(prompt, model, { search: true, task: 'radar', liveQuery: 'تونس ' + cat, liveWhen: '1d', liveTimespan: '24h' });
     const res = generated.text;
     showOut('radar', renderMD(res));
     autoArchive(res, 'radar');
-    setStt('radar', generated.fallback ? '✅ اكتمل المسح الإخباري عبر Gemini 3.7 Flash مع Google Search' : '✅ اكتمل المسح الإخباري عبر Google Search', 'ok');
+    setStt('radar', '✅ اكتمل المسح الإخباري من مصادر حية مجانية', 'ok');
     setTimeout(() => hideStt('radar'), 3000);
     document.getElementById('acts-radar').style.display = 'flex';
     updateStats();
@@ -3818,40 +3985,15 @@ const PROMPT_HIDDEN_ANGLE = `أنت محقق صحفي خبير متخصص في �
 //  الترند التونسي — TUNISIAN TREND
 // ══════════════════════════════════════════════════
 const PROMPT_TREND = {
-  all: `أنت محلل إعلامي رقمي متخصص في الفضاء التونسي. ابحث الآن عبر Google Search عن أكثر المواضيع تداولاً في تونس.
+  all: `أنت محلل إعلامي تونسي. حلّل المادة الحية المرفقة فقط، وحدّد المواضيع الأكثر تكرارًا وحداثة في التغطية الإخبارية التونسية. لا تدّعِ قياس فيسبوك أو يوتيوب أو تيك توك، ولا تخترع أعداد تفاعل.
 
-🔍 ابحث في: فيسبوك تونسي، يوتيوب تونسي، المواقع الإخبارية، تريندينغ تونس، الإذاعات التونسية.
-
-## 🔥 أبرز 10 مواضيع تتصدر الترند التونسي الآن
-
-لكل موضوع:
-**[رقم]. [عنوان الموضوع المتداول]**
-- 📊 مستوى التداول: [منخفض / متوسط / عالٍ / متفجر]
-- 🕐 منذ: [متى بدأ التداول؟]
-- 💬 لماذا يتداول: [الأسباب الحقيقية وراء الانتشار]
-- 📍 المصادر: [أين يُتداول بشكل أكبر؟]
-- 📻 **الزاوية الإذاعية المقترحة:** [كيف تحوّله لمادة صحفية لديوان FM؟ ما الزاوية؟ من نستضيف؟]
-- ⚠️ **تحذير تحريري:** [هل فيه معلومات مضللة؟ هل يحتاج تدقيقاً قبل التناول؟]
-
----
+## 🔥 أبرز المواضيع المتكررة الآن
+لكل موضوع: العنوان، عدد المصادر التي تناولته من المادة المرفقة، أحدث تاريخ، سبب الأهمية الصحفية، الزاوية الإذاعية المقترحة لديوان FM، والروابط المستعملة.
 
 ## 🎯 توصية تحريرية
-الموضوع الأولى بالتناول الإذاعي الفوري مع تبرير قصير.
-
-## 🗓️ المواضيع القادمة
-مواضيع ستشتعل خلال الـ 24 ساعة القادمة بناءً على المؤشرات الحالية.`,
-
-  facebook: `أنت محلل إعلامي رقمي. ابحث الآن عبر Google Search عن: "تونسيون فيسبوك ترند اليوم" و"تونس فيرال" و"منشور فيسبوك تونسي يتداول".
-أبرز 8 مواضيع تتصدر فيسبوك التونسي الآن مع الزاوية الإذاعية لكل منها.`,
-
-  youtube: `أنت محلل إعلامي رقمي. ابحث الآن عبر Google Search عن: "يوتيوب تونس الأكثر مشاهدة اليوم" و"فيديو تونسي فيرال".
-أبرز 8 مقاطع تتصدر يوتيوب التونسي الآن مع الزاوية الإذاعية لكل منها.`,
-
-  news: `أنت محلل إعلامي رقمي. ابحث الآن عبر Google Search في: موزاييك، الشروق، التونسية، بوابة تونس، الصحافة.
-أكثر 8 أخبار قراءةً وتفاعلاً الآن في المواقع الإخبارية التونسية مع الزاوية الإذاعية.`,
-
-  radio: `أنت محلل إعلامي رقمي. ابحث الآن عبر Google Search عن: "ديوان أف أم اليوم" و"موزاييك برنامج اليوم" و"إذاعة تونسية حلقة".
-أبرز المواضيع التي تتناولها الإذاعات التونسية اليوم مع مقترح للتناول المختلف.`
+الموضوع الأولى بالتناول الفوري مع تبرير قصير اعتمادًا على المادة فقط.`,
+  news: `أنت محلل إعلامي تونسي. من المادة الحية المرفقة فقط، حدّد أبرز المواضيع المتكررة في المواقع الإخبارية، مع عدد المصادر والتواريخ والروابط والزاوية الإذاعية. لا تخترع قراءات أو تفاعلًا.`,
+  radio: `أنت محلل إعلامي تونسي. من المادة الحية المرفقة فقط، حدّد المواضيع التي تناولتها الإذاعات أو المواقع الإذاعية التونسية، مع الروابط ومقترح تناول مختلف لديوان FM.`
 };
 
 // ══════════════════════════════════════════════════
@@ -3859,7 +4001,7 @@ const PROMPT_TREND = {
 // ══════════════════════════════════════════════════
 const PROMPT_COMPARE = `أنت محلل إعلامي مقارن متخصص في رصد التغطية الإعلامية المتعددة. مهمتك مقارنة التغطية الإعلامية لخبر تونسي عبر وسائل إعلام عربية ودولية مختلفة.
 
-ابحث الآن عبر Google Search عن هذا الخبر في المصادر التالية:
+ابحث الآن من المادة الحية المرفقة عن هذا الخبر في المصادر التالية:
 - المصادر التونسية: وات، الشروق، التونسية، موزاييك
 - المصادر العربية: الجزيرة، العربية، بي بي سي عربي، فرانس 24 عربي، الأناضول
 - المصادر الدولية (بالعربية أو الفرنسية): AFP، Reuters، Le Monde، Le Figaro
@@ -3929,15 +4071,15 @@ async function runTrend() {
   const origHTML = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> جارٍ الرصد...'; }
   const now = new Date().toLocaleString('ar-TN', {weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
-  setStt('trend', '🔥 جارٍ رصد الترند التونسي عبر Google Search...', 'loading');
+  setStt('trend', '🔥 جارٍ رصد المواضيع المتكررة في التغطية التونسية...', 'loading');
   hideOut('trend');
   const prompt = PROMPT_TREND[platform] + '\n\n> ⏰ وقت الرصد: ' + now + ' — ركّز على ما هو متداول الآن فعلاً.';
   try {
-    const generated = await callTextProvider(prompt, model, { search: true, task: 'trend' });
+    const generated = await callTextProvider(prompt, model, { search: true, task: 'trend', liveQuery: 'تونس', liveWhen: '1d', liveTimespan: '24h' });
     const res = generated.text;
     showOut('trend', renderMD(res));
     autoArchive(res, 'trend');
-    setStt('trend', generated.fallback ? '✅ اكتمل رصد الترند عبر Gemini 3.7 Flash مع Google Search' : '✅ اكتمل رصد الترند عبر Google Search', 'ok');
+    setStt('trend', '✅ اكتمل رصد المواضيع المتكررة من مصادر حية مجانية', 'ok');
     setTimeout(() => hideStt('trend'), 3000);
     document.getElementById('acts-trend').style.display = 'flex';
     updateStats();
@@ -3961,7 +4103,7 @@ async function runCompare() {
   const now = new Date().toLocaleString('ar-TN', {year:'numeric', month:'long', day:'numeric'});
   const prompt = PROMPT_COMPARE + '\n\n' + inp + '\n\n> تاريخ البحث: ' + now;
   try {
-    const generated = await callTextProvider(prompt, model, { search: true, task: 'compare' });
+    const generated = await callTextProvider(prompt, model, { search: true, task: 'compare', liveQuery: inp.slice(0, 140), liveWhen: '7d', liveTimespan: '7d' });
     const res = generated.text;
     showOut('compare', renderMD(res));
     autoArchive(res, 'compare');
@@ -4146,7 +4288,7 @@ function deskBoot() {
   }
   tickClock(); setInterval(tickClock, 60000);
   updateGreeting(); updateQuota(); updateBanner(); renderArchive(); renderAgenda(); updateKeyStt();
-  setDefaultModels(); updateQwenUI(); installNavigation(); installPanelCloseButtons(); installActionLocks(); syncEditorMode();
+  setDefaultModels(); installNavigation(); installPanelCloseButtons(); installActionLocks(); syncEditorMode();
   document.getElementById('editor-mode')?.addEventListener('change', syncEditorMode);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') { closeSettings(); if (typeof closeMoreMenu === 'function') closeMoreMenu(); }
