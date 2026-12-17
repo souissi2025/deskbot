@@ -849,6 +849,42 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
 #out-transcribe,#out-editorial,#out-unified-headlines,#out-unified-flash{background:linear-gradient(160deg,#fffaf0,#f8fafc);color:#172033;border:1px solid rgba(232,168,32,.35);border-radius:14px;padding:16px;line-height:1.9}
 #out-transcribe *,#out-editorial *,#out-unified-headlines *,#out-unified-flash *{color:#172033!important}
 @media(max-width:640px){#panel-home .tool-btn{min-height:76px}#panel-home .tool-btn:first-child{min-height:96px}}
+
+/* DeskBot home dashboard */
+.home-hero{position:relative;overflow:hidden;border-radius:22px;padding:26px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 88% 8%,rgba(245,158,11,.55),transparent 34%),radial-gradient(circle at 8% 95%,rgba(124,58,237,.55),transparent 38%),linear-gradient(135deg,#111827,#172554 58%,#3b0764);border:1px solid rgba(245,158,11,.35);box-shadow:0 18px 42px rgba(0,0,0,.28)}
+.home-hero h1{font-family:'Oswald',sans-serif;font-size:clamp(38px,8vw,68px);letter-spacing:2px;line-height:1;margin:12px 0 8px;color:#fff}
+.home-hero p{max-width:760px;font-size:15px;line-height:1.9;color:#e5e7eb;margin:0}
+.home-live{display:inline-flex;align-items:center;gap:8px;background:rgba(220,38,38,.18);border:1px solid rgba(248,113,113,.45);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.home-live span{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:homePulse 1.6s infinite}
+@keyframes homePulse{70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.home-hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
+.home-hero-actions button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#111827;background:linear-gradient(135deg,#fbbf24,#f97316);cursor:pointer}
+.home-hero-actions button:nth-child(2){background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff}
+.home-hero-actions button:nth-child(3){background:linear-gradient(135deg,#a855f7,#db2777);color:#fff}
+.home-stats .stat-card{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.home-section{margin-bottom:14px}
+.workflow-grid,.research-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.research-grid{grid-template-columns:repeat(3,1fr)}
+.workflow-grid button,.research-grid button{position:relative;text-align:right;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:18px 14px;cursor:pointer;color:var(--t0);background:linear-gradient(150deg,rgba(245,158,11,.16),rgba(59,130,246,.10));transition:.2s}
+.workflow-grid button:nth-child(2){background:linear-gradient(150deg,rgba(249,115,22,.20),rgba(220,38,38,.10))}
+.workflow-grid button:nth-child(3){background:linear-gradient(150deg,rgba(168,85,247,.22),rgba(219,39,119,.10))}
+.workflow-grid button:nth-child(4){background:linear-gradient(150deg,rgba(220,38,38,.20),rgba(245,158,11,.12))}
+.research-grid button:nth-child(3n+2){background:linear-gradient(150deg,rgba(59,130,246,.18),rgba(20,184,166,.10))}
+.research-grid button:nth-child(3n){background:linear-gradient(150deg,rgba(168,85,247,.18),rgba(249,115,22,.10))}
+.workflow-grid button:hover,.research-grid button:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.55)}
+.workflow-grid b{position:absolute;top:10px;left:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f59e0b;color:#111827}
+.workflow-grid i,.research-grid i{display:block;font-size:24px;margin-bottom:12px;color:#f59e0b}
+.workflow-grid strong,.research-grid strong{display:block;font-size:15px;margin-bottom:5px}
+.workflow-grid span,.research-grid span{display:block;font-size:12px;line-height:1.6;color:var(--t2)}
+.home-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.home-list{display:grid;gap:8px;min-height:118px}
+.home-list-item{background:linear-gradient(145deg,rgba(59,130,246,.10),rgba(168,85,247,.08));border:1px solid rgba(148,163,184,.20);border-radius:12px;padding:11px 12px}
+.home-list-item strong{display:block;font-size:13px;margin-bottom:3px}
+.home-list-item span{display:block;font-size:12px;line-height:1.6;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-empty{border:1.5px dashed rgba(148,163,184,.35);border-radius:12px;padding:18px;text-align:center;color:var(--t2);line-height:1.8}
+.home-more{width:100%;margin-top:10px;border:0;border-radius:11px;padding:11px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+@media(max-width:760px){.workflow-grid{grid-template-columns:1fr 1fr}.research-grid{grid-template-columns:1fr 1fr}.home-columns{grid-template-columns:1fr}.home-hero{padding:20px}}
+@media(max-width:430px){.research-grid{grid-template-columns:1fr}.workflow-grid button{padding:15px 11px}}
 </style>
  </head>
  <body>
@@ -904,103 +940,57 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
    <main class="main">
     <!-- ══ HOME ══ -->
     <section id="panel-home" class="panel active">
-     <div class="card" style="margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-       <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g4));display:flex;align-items:center;justify-content:center;font-size:16px;color:#000;box-shadow:0 4px 12px rgba(232,168,32,.4);flex-shrink:0">
-        <i class="fa-solid fa-newspaper"></i>
-       </div>
-       <div style="flex:1;min-width:0">
-        <div style="font-family:'Oswald',sans-serif;font-size:15px;font-weight:700;color:var(--t0)">DESK BOT</div>
-        <div style="font-size:9px;color:var(--t2)">غرفة الأخبار الرقمية</div>
-       </div>
-       <div id="home-greeting" style="font-size:11px;font-weight:700;color:var(--g4);white-space:nowrap"></div>
+     <div class="home-hero">
+      <div class="home-live"><span></span> غرفة الأخبار الرقمية · مباشر</div>
+      <h1>DESK BOT</h1>
+      <p>من المادة الخام إلى النشر: فرّغ، حرّر، واصنع العناوين والفلاش وفق قواعد غرفة الأخبار، من دون إضافات خارج المادة.</p>
+      <div class="home-hero-actions">
+       <button onclick="openEditorAction('record')"><i class="fa-solid fa-microphone"></i> سجّل ضيفًا</button>
+       <button onclick="openEditorAction('attach')"><i class="fa-solid fa-paperclip"></i> أرفق مادة خام</button>
+       <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i> افتح الرادار</button>
       </div>
-      <div class="stats-grid">
-       <div class="stat-card">
-        <div class="stat-val" id="st-req">0</div>
-        <div class="stat-lbl">طلبات اليوم</div>
-       </div>
-       <div class="stat-card">
-        <div class="stat-val" id="st-arc">0</div>
-        <div class="stat-lbl">مواد مؤرشفة</div>
-       </div>
-       <div class="stat-card">
-        <div class="stat-val" id="st-ag">0</div>
-        <div class="stat-lbl">أحداث الأجندة</div>
-       </div>
+      <div class="stats-grid home-stats">
+       <div class="stat-card"><div class="stat-val" id="st-req">0</div><div class="stat-lbl">طلبات اليوم</div></div>
+       <div class="stat-card"><div class="stat-val" id="st-arc">0</div><div class="stat-lbl">مواد مؤرشفة</div></div>
+       <div class="stat-card"><div class="stat-val" id="st-ag">0</div><div class="stat-lbl">أحداث الأجندة</div></div>
       </div>
      </div>
-     <div class="card">
-      <div class="card-title">
-       <i class="fa-solid fa-wand-magic-sparkles"></i> الأدوات المتاحة
+
+     <div class="card home-section">
+      <div class="card-title"><i class="fa-solid fa-route"></i> مسار الإنتاج</div>
+      <div class="workflow-grid">
+       <button onclick="openEditorAction('attach')"><b>1</b><i class="fa-solid fa-file-import"></i><strong>المادة الخام</strong><span>تسجيل · PDF · صور بيان · نص</span></button>
+       <button onclick="openEditorAction('transcribe')"><b>2</b><i class="fa-solid fa-microphone-lines"></i><strong>التفريغ الحرفي</strong><span>النص كما قيل، دون حذف</span></button>
+       <button onclick="openEditorAction('article')"><b>3</b><i class="fa-solid fa-newspaper"></i><strong>المقال والعناوين</strong><span>من نص التفريغ فقط</span></button>
+       <button onclick="openEditorAction('flash')"><b>4</b><i class="fa-solid fa-bolt"></i><strong>الفلاش</strong><span>جاهز للإلقاء الإذاعي</span></button>
       </div>
-      <div class="tool-grid">
-       <div class="tool-btn" onclick="nav('editor')">
-        <div class="tool-icon ic-gold">
-         <i class="fa-solid fa-pen-nib"></i>
-        </div>
-        <div>
-         <div class="tool-name">من المادة الخام إلى النشر</div>
-         <div class="tool-desc">تفريغ · مقال · عناوين · فلاش</div>
-        </div>
-       </div>
-       </div>
-       </div>
-       </div>
-       <div class="tool-btn" onclick="nav('tools')">
-        <div class="tool-icon ic-amber">
-         <i class="fa-solid fa-calendar-day"></i>
-        </div>
-        <div>
-         <div class="tool-name">حدث اليوم</div>
-         <div class="tool-desc">تاريخ + رياضة</div>
-        </div>
-       </div>
-       <div class="tool-btn" onclick="nav('profile')">
-        <div class="tool-icon ic-green">
-         <i class="fa-solid fa-user-tie"></i>
-        </div>
-        <div>
-         <div class="tool-name">ملف الشخصية</div>
-         <div class="tool-desc">ملف صحفي</div>
-        </div>
-       </div>
-       <div class="tool-btn" onclick="nav('radar')">
-        <div class="tool-icon" style="background:rgba(239,68,68,.15);color:#f87171">
-         <i class="fa-solid fa-satellite-dish"></i>
-        </div>
-        <div>
-         <div class="tool-name">رادار إخباري</div>
-         <div class="tool-desc">مسح حي كل ساعتين</div>
-        </div>
-       </div>
-       <div class="tool-btn" onclick="nav('hidden-angle')">
-        <div class="tool-icon" style="background:rgba(168,85,247,.15);color:#c084fc">
-         <i class="fa-solid fa-magnifying-glass-arrow-right"></i>
-        </div>
-        <div>
-         <div class="tool-name">الزاوية الخفية</div>
-         <div class="tool-desc">تحليل تحقيقي عميق</div>
-        </div>
-       </div>
-       <div class="tool-btn" onclick="nav('trend')">
-        <div class="tool-icon" style="background:rgba(249,115,22,.15);color:#fb923c">
-         <i class="fa-solid fa-fire-flame-curved"></i>
-        </div>
-        <div>
-         <div class="tool-name">الترند التونسي</div>
-         <div class="tool-desc">بحث حي مجاني</div>
-        </div>
-       </div>
-       <div class="tool-btn" onclick="nav('compare')">
-        <div class="tool-icon" style="background:rgba(20,184,166,.15);color:#2dd4bf">
-         <i class="fa-solid fa-code-compare"></i>
-        </div>
-        <div>
-         <div class="tool-name">مقارن الأخبار</div>
-         <div class="tool-desc">عربي × دولي</div>
-        </div>
-       </div>
+     </div>
+
+     <div class="card home-section">
+      <div class="card-title"><i class="fa-solid fa-magnifying-glass-chart"></i> البحث والاستقصاء</div>
+      <div class="research-grid">
+       <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i><strong>الرادار الإخباري</strong><span>آخر الأخبار من مصادر حية</span></button>
+       <button onclick="nav('trend')"><i class="fa-solid fa-fire-flame-curved"></i><strong>الترند التونسي</strong><span>المواضيع الأكثر تكرارًا</span></button>
+       <button onclick="nav('hidden-angle')"><i class="fa-solid fa-magnifying-glass-arrow-right"></i><strong>الزاوية الخفية</strong><span>زاوية لم تُغطَّ بعد</span></button>
+       <button onclick="nav('compare')"><i class="fa-solid fa-code-compare"></i><strong>مقارن الأخبار</strong><span>تونسي × عربي × دولي</span></button>
+       <button onclick="nav('profile')"><i class="fa-solid fa-user-tie"></i><strong>ملف الشخصية</strong><span>سيرة ومواقف وتصريحات</span></button>
+       <button onclick="nav('timeline')"><i class="fa-solid fa-calendar-week"></i><strong>الجدول الزمني</strong><span>تسلسل الأحداث والوقائع</span></button>
+       <button onclick="nav('rss')"><i class="fa-solid fa-rss"></i><strong>رصد RSS</strong><span>عناوين المصادر التونسية</span></button>
+       <button onclick="nav('radiomon')"><i class="fa-solid fa-radio"></i><strong>راصد الإذاعات</strong><span>ماذا تبث الإذاعات الآن؟</span></button>
+       <button onclick="nav('tools')"><i class="fa-solid fa-calendar-day"></i><strong>حدث اليوم</strong><span>تاريخ ورياضة ومناسبات</span></button>
+      </div>
+     </div>
+
+     <div class="home-columns">
+      <div class="card home-section">
+       <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> آخر المواد</div>
+       <div id="home-latest-archive" class="home-list"></div>
+       <button class="home-more" onclick="nav('archive')">فتح الأرشيف الكامل</button>
+      </div>
+      <div class="card home-section">
+       <div class="card-title"><i class="fa-solid fa-calendar-days"></i> الأجندة القادمة</div>
+       <div id="home-next-agenda" class="home-list"></div>
+       <button class="home-more" onclick="nav('agenda')">فتح الأجندة</button>
       </div>
      </div>
     </section>
@@ -3118,7 +3108,7 @@ function runArticle() {
       setTimeout(() => hideStt('article'), 3000);
       document.getElementById('acts-article').style.display = 'flex';
       document.getElementById('article-revise-zone').style.display = 'block';
-      updateStats && updateStats();
+      updateStats && updateStats(); renderHomeDashboard();
     } catch(e) {
       setStt('article', '❌ ' + e.message, 'err');
     } finally {
@@ -3744,6 +3734,30 @@ async function runGeminiDiagnostic() {
 }
 
 // ── NAV ──
+
+function esc(value) { return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function openEditorAction(action) {
+  nav('editor');
+  setTimeout(() => {
+    if (action === 'attach') document.getElementById('editor-file-inp')?.click();
+    if (action === 'record') document.getElementById('btn-direct-record')?.scrollIntoView({ behavior:'smooth', block:'center' });
+    if (action === 'transcribe') document.getElementById('btn-editor')?.scrollIntoView({ behavior:'smooth', block:'center' });
+    if (action === 'article') document.getElementById('btn-unified-article')?.scrollIntoView({ behavior:'smooth', block:'center' });
+    if (action === 'flash') document.getElementById('btn-unified-flash')?.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 80);
+}
+function renderHomeDashboard() {
+  const archiveEl = document.getElementById('home-latest-archive');
+  const agendaEl = document.getElementById('home-next-agenda');
+  if (archiveEl) {
+    const items = (S.archive || []).slice(0, 3);
+    archiveEl.innerHTML = items.length ? items.map(item => `<div class="home-list-item"><strong>${esc(item.type || 'مادة')} · ${esc(item.date || '')}</strong><span>${esc(String(item.content || '').replace(/\s+/g, ' ').slice(0, 110))}</span></div>`).join('') : '<div class="home-empty">لا مواد مؤرشفة بعد.<br>أول تفريغ أو مقال سيظهر هنا.</div>';
+  }
+  if (agendaEl) {
+    const items = [...(S.agenda || [])].sort((a,b) => new Date(a.date) - new Date(b.date)).slice(0, 3);
+    agendaEl.innerHTML = items.length ? items.map(item => `<div class="home-list-item"><strong>${esc(item.date || '')}</strong><span>${esc(item.desc || '')}</span></div>`).join('') : '<div class="home-empty">الأجندة فارغة.<br>أضف موعدًا أو حدثًا قادمًا.</div>';
+  }
+}
 function nav(id) {
   if (['article','flash','headlines'].includes(id)) id = 'editor';
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -3752,6 +3766,7 @@ function nav(id) {
   if (p) p.classList.add('active');
   document.querySelectorAll(`[data-panel="${id}"]`).forEach(b => b.classList.add('active'));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'home') { renderHomeDashboard(); updateStats(); }
   if (id === 'archive') { cleanOldArchive(); renderArchive(); updateStats(); }
   if (id === 'agenda') renderAgenda();
   if (id === 'radiomon') { if (window._radioNews.length === 0) fetchRadioRSS(); }
