@@ -895,6 +895,16 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
 .home-list-item{background:var(--s1)!important;border-color:var(--s3)!important;color:var(--t0)}
 body.day-mode .workflow-grid button,body.day-mode .research-grid button{background:linear-gradient(150deg,#ffffff,#e8eef8)!important;color:#0f172a!important;border-color:#cbd5e1!important}
 body.day-mode .home-list-item{background:#f8fafc!important;color:#0f172a}
+
+/* Simple guide at top of every tool */
+.tool-guide{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(59,130,246,.10));border:1px solid rgba(245,158,11,.35);color:var(--t1)}
+.tool-guide strong{display:block;color:var(--t0);font-size:15px;margin-bottom:6px}
+.tool-guide p{margin:0;line-height:1.85;font-size:13px}
+.tool-guide .guide-steps{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tool-guide .guide-steps span{background:var(--s2);color:var(--t0);border:1px solid var(--s3);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700}
+body.day-mode .tool-guide{background:linear-gradient(135deg,#fff7ed,#eff6ff);color:#334155}
+body.day-mode .tool-guide strong{color:#0f172a}
+body.day-mode .tool-guide .guide-steps span{background:#fff;color:#0f172a;border-color:#cbd5e1}
 </style>
  </head>
  <body>
@@ -3165,7 +3175,7 @@ function runArticle() {
       setTimeout(() => hideStt('article'), 3000);
       document.getElementById('acts-article').style.display = 'flex';
       document.getElementById('article-revise-zone').style.display = 'block';
-      updateStats && updateStats(); renderHomeDashboard();
+      updateStats && updateStats(); renderHomeDashboard(); installToolGuides();
     } catch(e) {
       setStt('article', '❌ ' + e.message, 'err');
     } finally {
@@ -3793,6 +3803,36 @@ async function runGeminiDiagnostic() {
 // ── NAV ──
 
 function esc(value) { return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+const TOOL_GUIDES = {
+  home: ['أهلاً بك في غرفة أخبار DeskBot','هذه هي نقطة البداية. من هنا تختار: إنتاج خبر من مادة خام، التحقق من معلومة، أو البحث والاستقصاء. كل زر يفتح أداة متخصصة، وفي أعلى كل أداة شرح بسيط لوظيفتها.','اختر الأداة','اتبع الشرح في الأعلى','ابدأ العمل'],
+  editor: ['من المادة الخام إلى النشر','هذه نافذة الإنتاج الأساسية. أدخل تسجيلًا أو نصًا أو PDF أو صور بيان، ثم اختر بنفسك: التفريغ الحرفي أولًا، وبعدها المقال والعناوين أو العناوين فقط أو الفلاش. لا يعمل شيء تلقائيًا من دون ضغطك على الزر.','أدخل المادة','فرّغ أولاً','حرّر من النص'],
+  truth: ['حارس الحقيقة','هذه الأداة للتحقق قبل النشر. الصق خبرًا أو تصريحًا أو رقمًا، وستبحث في المصادر الرسمية والإعلامية، وتقارن التأكيد والنفي والتعارض، ثم تضع كل المراجع وروابطها الكاملة في الأسفل. القرار النهائي يبقى للصحفي.','الصق الادعاء','راجع الأدلة','افتح الروابط'],
+  radar: ['رادار الخبر','هذه الأداة ترصد آخر الأخبار الحية حسب المجال الذي تختاره، وتجمع العناوين والمصادر والروابط لتساعدك على اكتشاف موضوع يستحق التغطية.','اختر المجال','شغّل الرادار','اختر الخبر'],
+  trend: ['نبض تونس','هذه الأداة تكشف المواضيع الأكثر تكرارًا في التغطية التونسية الحديثة، وتقترح زاوية إذاعية. هي لا تدّعي قياس تفاعل فيسبوك أو تيك توك مباشرة.','شغّل الرصد','قارن المواضيع','اختر الزاوية'],
+  'hidden-angle': ['الزاوية التي لم تُروَ','هذه الأداة تحلّل خبرًا معروفًا وتقترح زاوية جديدة: من المستفيد؟ من المتضرر؟ وما الذي لم يُقل بعد؟','الصق الخبر','حلّل الزاوية','طوّر التغطية'],
+  compare: ['عيون على التغطية','هذه الأداة تقارن كيف غطّت المصادر التونسية والعربية والدولية الموضوع نفسه، وتُظهر نقاط الاتفاق والاختلاف والروابط.','اكتب الموضوع','قارن التغطيات','راجع الروابط'],
+  profile: ['من هو؟','هذه الأداة تجهّز ملفًا سريعًا عن شخصية: من هي، مناصبها، مواقفها وتصريحاتها الحديثة، اعتمادًا على مصادر حية وروابط.','اكتب الاسم','اجمع الملف','راجع المصادر'],
+  timeline: ['الخبر عبر الزمن','هذه الأداة ترتّب أحداث موضوع ما من الأقدم إلى الأحدث، لتفهم كيف تطوّر الخبر قبل كتابته أو تقديمه.','اكتب الموضوع','رتّب الأحداث','افهم التسلسل'],
+  rss: ['عناوين اللحظة','هذه الأداة تجلب أحدث عناوين المصادر التونسية في مكان واحد، مع البحث والتصفية وفتح المصدر الأصلي.','حدّث العناوين','ابحث أو صفِّ','افتح المصدر'],
+  radiomon: ['ماذا يُبث الآن؟','هذه الأداة ترصد عناوين وأخبار الإذاعات التونسية لتقارن تغطيتك بتغطية المنافسين وتعرف ما يبث الآن.','حدّث الرصد','قارن الإذاعات','اختر المتابعة'],
+  tools: ['ذاكرة اليوم','هذه الأداة تعرض حدث اليوم في التاريخ والرياضة والمناسبات، لتساعدك على إيجاد مادة خفيفة أو زاوية مناسبة لليوم.','اختر اليوم','اكتشف الحدث','حوّله إلى مادة'],
+  agenda: ['الأجندة','هذه الأداة لحفظ المواعيد والندوات والأحداث القادمة حتى لا يفوتك موعد تغطية أو متابعة.','أضف الموعد','رتّب الأولويات','تابع في الوقت'],
+  archive: ['الأرشيف','هذه الأداة تحفظ التفريغات والمقالات والنتائج التي أنتجتها، لتعود إليها أو تنسخها أو ترسلها لاحقًا.','ابحث في الأرشيف','افتح المادة','انسخ أو أرسل'],
+  article: ['حرّر الخبر','هذه الأداة تحوّل المادة الخام إلى مقال صحفي وعناوين وفق قواعد غرفة الأخبار، من دون إضافة معلومة خارج المادة.','أدخل المادة','اختر عدد المقالات','راجع قبل النشر'],
+  flash: ['فلاش على الهواء','هذه الأداة تحوّل المادة إلى فلاش إذاعي قصير وواضح جاهز للإلقاء في نشرة ديوان FM.','أدخل المادة','ولّد الفلاش','اقرأ وراجع'],
+  headlines: ['اصنع العناوين','هذه الأداة تقترح عناوين صحفية بزوايا مختلفة من المادة نفسها، لتختار الأنسب للموقع أو الإذاعة أو السوشيال.','أدخل المادة','ولّد العناوين','اختر الأقوى']
+};
+function installToolGuides() {
+  Object.entries(TOOL_GUIDES).forEach(([id, guide]) => {
+    const panel = document.getElementById('panel-' + id);
+    if (!panel || panel.querySelector('.tool-guide')) return;
+    const box = document.createElement('div');
+    box.className = 'tool-guide';
+    box.innerHTML = '<strong>' + esc(guide[0]) + '</strong><p>' + esc(guide[1]) + '</p><div class="guide-steps">' + guide.slice(2).map(step => '<span>' + esc(step) + '</span>').join('') + '</div>';
+    panel.prepend(box);
+  });
+}
 function openEditorAction(action) {
   nav('editor');
   setTimeout(() => {
