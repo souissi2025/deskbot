@@ -833,6 +833,22 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
 .bn-btn.active{color:var(--g4)}
 .bn-btn#bn-more.open{color:var(--g4)}
 
+
+/* DeskBot visual refresh: filled home, clear production buttons, readable outputs */
+#panel-home .card{background:linear-gradient(145deg,rgba(232,168,32,.16),rgba(59,130,246,.10) 55%,rgba(168,85,247,.12));border-color:rgba(232,168,32,.28)}
+#panel-home .tool-grid{grid-template-columns:1fr 1fr;gap:10px}
+#panel-home .tool-btn{min-height:82px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+#panel-home .tool-btn:first-child{grid-column:1/-1;min-height:104px;background:linear-gradient(135deg,rgba(232,168,32,.34),rgba(168,85,247,.24));border-color:rgba(232,168,32,.45)}
+#panel-home .tool-name{font-size:15px}
+#panel-home .tool-desc{font-size:12px;line-height:1.5}
+#panel-editor .card{background:linear-gradient(160deg,rgba(232,168,32,.10),rgba(59,130,246,.07) 48%,rgba(168,85,247,.09))}
+#btn-editor{background:linear-gradient(135deg,#f59e0b,#f97316)!important;color:#fff!important;border:none!important}
+#btn-unified-article{background:linear-gradient(135deg,#7c3aed,#c026d3)!important;color:#fff!important;border:none!important}
+#btn-unified-headlines{background:linear-gradient(135deg,#0284c7,#2563eb)!important;color:#fff!important;border:none!important}
+#btn-unified-flash{background:linear-gradient(135deg,#dc2626,#f97316)!important;color:#fff!important;border:none!important}
+#out-transcribe,#out-editorial,#out-unified-headlines,#out-unified-flash{background:linear-gradient(160deg,#fffaf0,#f8fafc);color:#172033;border:1px solid rgba(232,168,32,.35);border-radius:14px;padding:16px;line-height:1.9}
+#out-transcribe *,#out-editorial *,#out-unified-headlines *,#out-unified-flash *{color:#172033!important}
+@media(max-width:640px){#panel-home .tool-btn{min-height:76px}#panel-home .tool-btn:first-child{min-height:96px}}
 </style>
  </head>
  <body>
@@ -1947,8 +1963,8 @@ const PROMPTS = {
 
 // ── GEMINI API ──
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_FREE_MODEL = 'gemini-4-hydrogen';
-const GEMINI_FREE_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const DEFAULT_FREE_MODEL = 'gemini-3.8-flash';
+const GEMINI_FREE_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
 const GEMINI_FALLBACK_MODELS = GEMINI_FREE_MODELS;
 
 function normalizeGeminiModel(model) {
@@ -1979,8 +1995,8 @@ async function callArticleProvider(prompt, model) {
   return callTextProvider(prompt, model, { task: 'article', max_tokens: 8000 });
 }
 
-async function fetchGemini(url, options = {}, timeoutMs = 60000) {
-  const maxAttempts = 2;
+async function fetchGemini(url, options = {}, timeoutMs = 30000) {
+  const maxAttempts = 1;
   let lastError = null;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const ctrl = new AbortController();
@@ -2227,7 +2243,7 @@ async function callGeminiWithFallback(prompt, model) {
         if (!shouldTryFallback(fallbackError, requested)) break;
       }
     }
-    throw new Error('تعذر توليد المحتوى حالياً. Gemini يواجه ضغطاً أو أن الحصة المجانية غير متاحة لهذا المشروع. انتظر قليلاً وتحقق من AI Studio > Rate limits.');
+    throw new Error('فشلت كل الموديلات المجانية. آخر خطأ: ' + (lastError?.message || lastError || 'غير معروف'));
   }
 }
 
@@ -2650,23 +2666,7 @@ async function runUnifiedTranscription() {
 }
 
 async function callUnifiedProvider(prompt, model) {
-  const files = window.unifiedFileData || [];
-  const hasTranscription = Boolean((window._transcribedText || '').trim());
-  const usable = hasTranscription ? files.filter(f => f.kind !== 'audio' && f.kind !== 'video') : files;
-  const binary = usable.filter(f => f.kind !== 'text');
-  const textFiles = usable.filter(f => f.kind === 'text');
-  let fullPrompt = prompt;
-  if (textFiles.length) {
-    fullPrompt += '\n\n# ملفات نصية مرفقة\n' + textFiles.map(f => '--- ' + f.name + ' ---\n' + f.data).join('\n\n');
-  }
-  if (!binary.length) return callTextProvider(fullPrompt, model, { task:'unified' });
-  const parts = [{ text: fullPrompt + '\n\n# المرفقات التالية جزء من المادة الخام' }];
-  binary.forEach(f => {
-    parts.push({ text: '\n--- ملف مرفق: ' + f.name + ' ---' });
-    parts.push({ inlineData: { mimeType: f.mimeType || 'application/octet-stream', data: f.data } });
-  });
-  const geminiModel = model;
-  return callGeminiPartsWithFallback(parts, geminiModel);
+  return callTextProvider(prompt, model, { task:'unified' });
 }
 
 // ━━ نافذة الإنتاج الموحدة: كل زر ينفذ مهمة واحدة فقط ━━
@@ -2677,9 +2677,12 @@ function getUnifiedMaterial() {
 }
 
 async function runUnifiedTask(kind) {
-  const material = getUnifiedMaterial() || 'المادة موجودة في المرفقات التالية.';
-  if (!getUnifiedMaterial() && !(window.unifiedFileData || []).length) {
-    return toast('أدخل النص أو أرفق ملفاً أو سجّل مباشرة أولاً', 'w');
+  const material = getUnifiedMaterial();
+  if ((window.unifiedFileData || []).length && !(window._transcribedText || '').trim()) {
+    return toast('فرّغ التسجيل أو استخرج نص المرفقات أولاً، ثم أنشئ المقال من النص الناتج', 'w');
+  }
+  if (!material) {
+    return toast('أدخل النص أو فرّغ التسجيل أولاً', 'w');
   }
   const model = document.getElementById('editor-model')?.value || DEFAULT_FREE_MODEL;
   if (!canRunTextModel(model)) { openSettings(); return; }
