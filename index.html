@@ -936,6 +936,7 @@ body.day-mode .home-list-item{background:#f8fafc!important;color:#0f172a}
     <div class="sb-sec">الأدوات</div>
     <button class="nav-btn" data-panel="tools"><i class="fa-solid fa-calendar-day"></i> تاريخ / رياضة</button>
     <button class="nav-btn" data-panel="profile"><i class="fa-solid fa-user-tie"></i> ملف الشخصية</button>
+    <button class="nav-btn" data-panel="truth"><i class="fa-solid fa-shield-halved"></i> حارس الحقيقة</button>
     <button class="nav-btn" data-panel="radar"><i class="fa-solid fa-satellite-dish"></i> رادار إخباري</button>
     <button class="nav-btn" data-panel="hidden-angle"><i class="fa-solid fa-magnifying-glass-arrow-right"></i> الزاوية الخفية</button>
     <button class="nav-btn" data-panel="trend"><i class="fa-solid fa-fire-flame-curved"></i> الترند التونسي</button>
@@ -979,6 +980,7 @@ body.day-mode .home-list-item{background:#f8fafc!important;color:#0f172a}
      <div class="card home-section">
       <div class="card-title"><i class="fa-solid fa-magnifying-glass-chart"></i> البحث والاستقصاء</div>
       <div class="research-grid">
+       <button onclick="nav('truth')"><i class="fa-solid fa-shield-halved"></i><strong>حارس الحقيقة</strong><span>تحقّق قبل أن تنشر، بالمصادر والروابط</span></button>
        <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i><strong>رادار الخبر</strong><span>آخر الأخبار من مصادر حية</span></button>
        <button onclick="nav('trend')"><i class="fa-solid fa-fire-flame-curved"></i><strong>نبض تونس</strong><span>المواضيع الأكثر تكرارًا</span></button>
        <button onclick="nav('hidden-angle')"><i class="fa-solid fa-magnifying-glass-arrow-right"></i><strong>الزاوية التي لم تُروَ</strong><span>زاوية لم تُغطَّ بعد</span></button>
@@ -1336,6 +1338,26 @@ body.day-mode .home-list-item{background:#f8fafc!important;color:#0f172a}
        <button class="btn btn-ghost" onclick="copyOut('out-radar')"><i class="fa-solid fa-clipboard"></i> نسخ</button>
        <button class="btn btn-wa" onclick="waOut('out-radar')"><i class="fa-brands fa-whatsapp"></i></button>
        <button class="btn btn-ok" onclick="arcOut('out-radar','رادار')"><i class="fa-solid fa-floppy-disk"></i> أرشفة</button>
+      </div>
+     </div>
+    </section>
+    <!-- ══ TRUTH GUARDIAN — حارس الحقيقة ══ -->
+    <section id="panel-truth" class="panel">
+     <div class="card">
+      <div class="card-title"><i class="fa-solid fa-shield-halved" style="color:#22c55e"></i> حارس الحقيقة</div>
+      <div class="card-sub">تحقّق قبل أن تنشر: الصق خبرًا أو تصريحًا أو رقمًا أو مقالًا، وسيبحث في المصادر ويعرض الأدلة وكل الروابط في الأسفل.</div>
+      <label>الخبر أو الادعاء المراد التحقق منه</label>
+      <textarea id="truth-input" placeholder="مثال: الحكومة قررت زيادة الأجور بنسبة 10% بداية من جانفي..."></textarea>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+       <button class="btn" id="btn-truth" style="flex:1;background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;border:none;box-shadow:0 4px 16px rgba(34,197,94,.35)" onclick="runTruthGuardian()"><i class="fa-solid fa-shield-halved"></i> تحقّق بالمصادر والروابط</button>
+       <button class="btn btn-ghost" onclick="document.getElementById('truth-input').value='';document.getElementById('out-truth').style.display='none';document.getElementById('acts-truth').style.display='none'"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      <div id="stt-truth" class="stt"></div>
+      <div id="out-truth" class="out-box rendered" style="display:none;min-height:300px"></div>
+      <div id="acts-truth" class="act-row" style="display:none">
+       <button class="btn btn-ghost" onclick="copyOut('out-truth')"><i class="fa-solid fa-clipboard"></i> نسخ</button>
+       <button class="btn btn-wa" onclick="waOut('out-truth')"><i class="fa-brands fa-whatsapp"></i></button>
+       <button class="btn btn-ok" onclick="arcOut('out-truth','حارس الحقيقة')"><i class="fa-solid fa-floppy-disk"></i> أرشفة</button>
       </div>
      </div>
     </section>
@@ -4080,6 +4102,58 @@ const PROMPT_COMPARE = `أنت محلل إعلامي مقارن متخصص في 
 // ══════════════════════════════════════════════════
 //  RUNNER FUNCTIONS
 // ══════════════════════════════════════════════════
+
+async function runTruthGuardian() {
+  const input = document.getElementById('truth-input')?.value.trim();
+  const out = document.getElementById('out-truth');
+  const stt = document.getElementById('stt-truth');
+  const acts = document.getElementById('acts-truth');
+  const btn = document.getElementById('btn-truth');
+  if (!input) { toast('الصق الخبر أو الادعاء أولاً'); return; }
+  if (!canRunTextModel()) return;
+  btn.disabled = true;
+  out.style.display = 'block';
+  acts.style.display = 'none';
+  out.innerHTML = '<div class="spin-wrap"><div class="spinner"></div><div>حارس الحقيقة يبحث في المصادر الرسمية والإعلامية...</div></div>';
+  stt.textContent = 'جارٍ استخراج الادعاءات ومقارنتها بالمصادر...';
+  const prompt = `أنت «حارس الحقيقة» في غرفة أخبار ديوان FM. مهمتك مساعدة الصحفي على التحقق قبل النشر، لا إصدار حكم نهائي مكانه.
+
+النص أو الادعاء المراد التحقق منه:
+${input}
+
+اعتمد فقط على المادة الحية المرفقة بعد هذا البرومبت. لا تخترع مصدرًا أو تصريحًا أو رقمًا أو رابطًا.
+
+اعرض النتيجة بهذا الترتيب:
+1. الخلاصة الحذرة في سطرين: مدعوم رسميًا / متداول إعلاميًا فقط / يوجد تعارض / لا يوجد دليل كافٍ.
+2. الادعاءات المستخرجة واحدًا واحدًا، وحالة كل ادعاء والدليل الذي يؤيده أو ينفيه أو يعارضه.
+3. ما الذي يجب أن يفعله الصحفي قبل النشر: ينشر، ينتظر، يتصل بالمصدر، أو يصحح معلومة محددة.
+4. قسم أخير إلزامي بعنوان: «المصادر والروابط الكاملة».
+في قسم المصادر ضع كل مرجع استندت إليه فعلًا في التأكيد أو النفي أو الدحض أو التعارض، من دون حذف أي رابط. رتّبها هكذا:
+- المصادر الرسمية والوزارات والمؤسسات
+- المقالات ووسائل الإعلام
+- مصادر أخرى
+لكل مصدر اكتب: اسم الجهة أو الوسيلة، عنوان المادة إن وجد، التاريخ إن وجد، ماذا يثبت أو ينفي بالضبط، ثم الرابط الكامل كما هو في المادة المرفقة.
+إذا لم تجد مصدرًا رسميًا، قل ذلك صراحة. إذا لم تكفِ الأدلة، قل «لا يوجد دليل كافٍ» ولا تخمّن.`;
+  try {
+    const generated = await callTextProvider(prompt, 'gemini-3.6-flash', {
+      search: true,
+      task: 'truth',
+      liveQuery: input.slice(0, 140),
+      liveWhen: '30d',
+      liveTimespan: '30d',
+      maxOutputTokens: 2200
+    });
+    out.innerHTML = renderMD(generated.text);
+    acts.style.display = 'flex';
+    stt.textContent = 'اكتمل التحقق. راجع الروابط في الأسفل قبل اتخاذ قرار النشر.';
+    addArchive('حارس الحقيقة', generated.text);
+  } catch (error) {
+    out.innerHTML = '<div class="err-box">' + esc(error.message || error) + '</div>';
+    stt.textContent = '';
+  } finally {
+    btn.disabled = false;
+  }
+}
 async function runHiddenAngle() {
   const inp = (document.getElementById('angle-input')?.value || '').trim();
   if (!inp) return toast('أدخل نص الخبر للتحليل', 'w');
