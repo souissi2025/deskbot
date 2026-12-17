@@ -886,19 +886,15 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
 @media(max-width:760px){.workflow-grid{grid-template-columns:1fr 1fr}.research-grid{grid-template-columns:1fr 1fr}.home-columns{grid-template-columns:1fr}.home-hero{padding:20px}}
 @media(max-width:430px){.research-grid{grid-template-columns:1fr}.workflow-grid button{padding:15px 11px}}
 
-/* Clean newsroom design */
-body{background:linear-gradient(180deg,#f8fafc,#eef2f7)!important;color:#172033!important}
-.sidebar,.card{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0!important;box-shadow:0 8px 24px rgba(15,23,42,.06)!important}
-.card-title,.tool-name,.stat-val{color:#0f172a!important}
-.card-sub,.tool-desc,.stat-lbl{color:#64748b!important}
-.nav-btn{color:#334155!important}.nav-btn.active{background:#0f2a5c!important;color:#fff!important}
-.home-hero{background:linear-gradient(135deg,#0f2a5c,#123f7b 62%,#b45309)!important;border:0!important}
-.workflow-grid button,.research-grid button{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 6px 18px rgba(15,23,42,.05)}
-.workflow-grid button:nth-child(2),.workflow-grid button:nth-child(3),.workflow-grid button:nth-child(4),.research-grid button:nth-child(3n+2),.research-grid button:nth-child(3n){background:#fff!important}
-.workflow-grid i,.research-grid i{color:#b45309!important}
-.home-list-item{background:#f8fafc!important;border-color:#e2e8f0!important}
-textarea,select,input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
-#panel-editor .card{background:#fff!important}
+
+/* Theme-aware polish + Diwan FM identity */
+.diwan-logo{height:42px;width:auto;max-width:128px;object-fit:contain;background:#fff;border-radius:10px;padding:3px 7px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.hdr{gap:10px}
+.workflow-grid button,.research-grid button{background:linear-gradient(150deg,var(--s2),var(--s1))!important;color:var(--t0)!important;border-color:var(--s3)!important}
+.workflow-grid button:nth-child(2),.workflow-grid button:nth-child(3),.workflow-grid button:nth-child(4),.research-grid button:nth-child(3n+2),.research-grid button:nth-child(3n){background:linear-gradient(150deg,var(--s2),var(--s1))!important}
+.home-list-item{background:var(--s1)!important;border-color:var(--s3)!important;color:var(--t0)}
+body.day-mode .workflow-grid button,body.day-mode .research-grid button{background:linear-gradient(150deg,#ffffff,#e8eef8)!important;color:#0f172a!important;border-color:#cbd5e1!important}
+body.day-mode .home-list-item{background:#f8fafc!important;color:#0f172a}
 </style>
  </head>
  <body>
@@ -913,7 +909,7 @@ textarea,select,input{background:#fff!important;color:#172033!important;border:1
     <div class="logo-box">
      <i class="fa-solid fa-newspaper"></i>
     </div>
-    DESK <span class="logo-txt">BOT</span> <span class="logo-ver">v14</span>
+    <img class="diwan-logo" src="https://www.histoiredesfax.com/wp-content/uploads/2015/09/radio-diwan-fm-sfax.jpg" alt="شعار إذاعة ديوان FM"> DESK <span class="logo-txt">BOT</span> <span class="logo-ver">v14</span>
    </div>
    <div class="hdr-spacer"></div>
    <div class="hdr-clock">
@@ -959,9 +955,9 @@ textarea,select,input{background:#fff!important;color:#172033!important;border:1
       <h1>DESK BOT</h1>
       <p>من المادة الخام إلى النشر: فرّغ، حرّر، واصنع العناوين والفلاش وفق قواعد غرفة الأخبار، من دون إضافات خارج المادة.</p>
       <div class="home-hero-actions">
-       <button onclick="openEditorAction('record')"><i class="fa-solid fa-microphone"></i> سجّل ضيفًا</button>
-       <button onclick="openEditorAction('attach')"><i class="fa-solid fa-paperclip"></i> أرفق مادة خام</button>
-       <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i> افتح الرادار</button>
+       <button onclick="openEditorAction('record')"><i class="fa-solid fa-microphone"></i> على الهواء: سجّل الضيف</button>
+       <button onclick="openEditorAction('attach')"><i class="fa-solid fa-paperclip"></i> أدخل المادة الخام</button>
+       <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i> راقب الخبر الآن</button>
       </div>
       <div class="stats-grid home-stats">
        <div class="stat-card"><div class="stat-val" id="st-req">0</div><div class="stat-lbl">طلبات اليوم</div></div>
@@ -973,25 +969,25 @@ textarea,select,input{background:#fff!important;color:#172033!important;border:1
      <div class="card home-section">
       <div class="card-title"><i class="fa-solid fa-route"></i> مسار الإنتاج</div>
       <div class="workflow-grid">
-       <button onclick="openEditorAction('attach')"><b>1</b><i class="fa-solid fa-file-import"></i><strong>المادة الخام</strong><span>تسجيل · PDF · صور بيان · نص</span></button>
-       <button onclick="openEditorAction('transcribe')"><b>2</b><i class="fa-solid fa-microphone-lines"></i><strong>التفريغ الحرفي</strong><span>النص كما قيل، دون حذف</span></button>
-       <button onclick="openEditorAction('article')"><b>3</b><i class="fa-solid fa-newspaper"></i><strong>المقال والعناوين</strong><span>من نص التفريغ فقط</span></button>
-       <button onclick="openEditorAction('flash')"><b>4</b><i class="fa-solid fa-bolt"></i><strong>الفلاش</strong><span>جاهز للإلقاء الإذاعي</span></button>
+       <button onclick="openEditorAction('attach')"><b>1</b><i class="fa-solid fa-file-import"></i><strong>استقبل المادة</strong><span>تسجيل · PDF · صور بيان · نص</span></button>
+       <button onclick="openEditorAction('transcribe')"><b>2</b><i class="fa-solid fa-microphone-lines"></i><strong>استمع وفرّغ</strong><span>النص كما قيل، دون حذف</span></button>
+       <button onclick="openEditorAction('article')"><b>3</b><i class="fa-solid fa-newspaper"></i><strong>حرّر الخبر</strong><span>مقال وعناوين من التفريغ فقط</span></button>
+       <button onclick="openEditorAction('flash')"><b>4</b><i class="fa-solid fa-bolt"></i><strong>فلاش على الهواء</strong><span>جاهز للإلقاء الإذاعي</span></button>
       </div>
      </div>
 
      <div class="card home-section">
       <div class="card-title"><i class="fa-solid fa-magnifying-glass-chart"></i> البحث والاستقصاء</div>
       <div class="research-grid">
-       <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i><strong>الرادار الإخباري</strong><span>آخر الأخبار من مصادر حية</span></button>
-       <button onclick="nav('trend')"><i class="fa-solid fa-fire-flame-curved"></i><strong>الترند التونسي</strong><span>المواضيع الأكثر تكرارًا</span></button>
-       <button onclick="nav('hidden-angle')"><i class="fa-solid fa-magnifying-glass-arrow-right"></i><strong>الزاوية الخفية</strong><span>زاوية لم تُغطَّ بعد</span></button>
-       <button onclick="nav('compare')"><i class="fa-solid fa-code-compare"></i><strong>مقارن الأخبار</strong><span>تونسي × عربي × دولي</span></button>
-       <button onclick="nav('profile')"><i class="fa-solid fa-user-tie"></i><strong>ملف الشخصية</strong><span>سيرة ومواقف وتصريحات</span></button>
-       <button onclick="nav('timeline')"><i class="fa-solid fa-calendar-week"></i><strong>الجدول الزمني</strong><span>تسلسل الأحداث والوقائع</span></button>
-       <button onclick="nav('rss')"><i class="fa-solid fa-rss"></i><strong>رصد RSS</strong><span>عناوين المصادر التونسية</span></button>
-       <button onclick="nav('radiomon')"><i class="fa-solid fa-radio"></i><strong>راصد الإذاعات</strong><span>ماذا تبث الإذاعات الآن؟</span></button>
-       <button onclick="nav('tools')"><i class="fa-solid fa-calendar-day"></i><strong>حدث اليوم</strong><span>تاريخ ورياضة ومناسبات</span></button>
+       <button onclick="nav('radar')"><i class="fa-solid fa-satellite-dish"></i><strong>رادار الخبر</strong><span>آخر الأخبار من مصادر حية</span></button>
+       <button onclick="nav('trend')"><i class="fa-solid fa-fire-flame-curved"></i><strong>نبض تونس</strong><span>المواضيع الأكثر تكرارًا</span></button>
+       <button onclick="nav('hidden-angle')"><i class="fa-solid fa-magnifying-glass-arrow-right"></i><strong>الزاوية التي لم تُروَ</strong><span>زاوية لم تُغطَّ بعد</span></button>
+       <button onclick="nav('compare')"><i class="fa-solid fa-code-compare"></i><strong>عيون على التغطية</strong><span>تونسي × عربي × دولي</span></button>
+       <button onclick="nav('profile')"><i class="fa-solid fa-user-tie"></i><strong>من هو؟</strong><span>سيرة ومواقف وتصريحات</span></button>
+       <button onclick="nav('timeline')"><i class="fa-solid fa-calendar-week"></i><strong>الخبر عبر الزمن</strong><span>تسلسل الأحداث والوقائع</span></button>
+       <button onclick="nav('rss')"><i class="fa-solid fa-rss"></i><strong>عناوين اللحظة</strong><span>عناوين المصادر التونسية</span></button>
+       <button onclick="nav('radiomon')"><i class="fa-solid fa-radio"></i><strong>ماذا يُبث الآن؟</strong><span>ماذا تبث الإذاعات الآن؟</span></button>
+       <button onclick="nav('tools')"><i class="fa-solid fa-calendar-day"></i><strong>ذاكرة اليوم</strong><span>تاريخ ورياضة ومناسبات</span></button>
       </div>
      </div>
 
@@ -1048,10 +1044,10 @@ textarea,select,input{background:#fff!important;color:#172033!important;border:1
       </div>
       <input type="hidden" id="editor-mode" value="transcribe">
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-       <button class="btn btn-gold" id="btn-editor" style="flex:1;min-width:150px" onclick="runEditor()"><i class="fa-solid fa-microphone-lines"></i> تفريغ حرفي</button>
-       <button class="btn" id="btn-unified-article" style="flex:1;min-width:150px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none" onclick="runUnifiedArticle()"><i class="fa-solid fa-newspaper"></i> مقال وعناوين</button>
-       <button class="btn btn-ghost" id="btn-unified-headlines" style="flex:1;min-width:130px" onclick="runUnifiedHeadlines()"><i class="fa-solid fa-heading"></i> عناوين فقط</button>
-       <button class="btn btn-ghost" id="btn-unified-flash" style="flex:1;min-width:130px" onclick="runUnifiedFlash()"><i class="fa-solid fa-bolt"></i> فلاش ديوان FM</button>
+       <button class="btn btn-gold" id="btn-editor" style="flex:1;min-width:150px" onclick="runEditor()"><i class="fa-solid fa-microphone-lines"></i> استمع وفرّغ</button>
+       <button class="btn" id="btn-unified-article" style="flex:1;min-width:150px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none" onclick="runUnifiedArticle()"><i class="fa-solid fa-newspaper"></i> حرّر الخبر</button>
+       <button class="btn btn-ghost" id="btn-unified-headlines" style="flex:1;min-width:130px" onclick="runUnifiedHeadlines()"><i class="fa-solid fa-heading"></i> اصنع العناوين</button>
+       <button class="btn btn-ghost" id="btn-unified-flash" style="flex:1;min-width:130px" onclick="runUnifiedFlash()"><i class="fa-solid fa-bolt"></i> فلاش على الهواء</button>
        <select id="editor-article-count" style="width:auto;margin:0;font-size:12px;padding:10px 14px;min-height:44px"> <option value="1">مقال واحد</option> <option value="2">مقالان بزاويتين</option> <option value="3">3 مقالات بزوايا مختلفة</option> </select>
        <button class="btn btn-clear-editor" onclick="clearTool('editor')"><i class="fa-solid fa-trash"></i></button>
        <select id="editor-model" style="width:auto;margin:0;font-size:12px;padding:10px 24px 10px 10px;min-height:44px"> <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — مجاني، الأدق 🧠</option> <option value="gemini-3.8-flash">Gemini 3.8 Flash — مجاني ⚡</option> <option value="gemini-3.6-flash">Gemini 3.6 Flash — مجاني</option></select>
@@ -1088,7 +1084,7 @@ textarea,select,input{background:#fff!important;color:#172033!important;border:1
          <div class="card-title" style="font-size:14px;margin-bottom:0">
           <i class="fa-solid fa-pen-nib"></i> التحرير الصحفي — وات / ديوان FM
          </div>
-         <button id="btn-editorial-edit" class="btn" style="display:none;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none;padding:9px 20px;font-size:13px;gap:8px;box-shadow:0 4px 16px rgba(168,85,247,.4)" onclick="runUnifiedArticle()"><i class="fa-solid fa-newspaper"></i> مقال وعناوين</button>
+         <button id="btn-editorial-edit" class="btn" style="display:none;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;border:none;padding:9px 20px;font-size:13px;gap:8px;box-shadow:0 4px 16px rgba(168,85,247,.4)" onclick="runUnifiedArticle()"><i class="fa-solid fa-newspaper"></i> حرّر الخبر</button>
         </div>
         <div id="out-editorial" class="out-box rendered" style="min-height:320px;max-height:600px;overflow-y:auto;font-size:14px;line-height:2.1">
          <span style="color:var(--t3);font-size:12px">اضغط "بدء التحرير الصحفي" بعد اكتمال التفريغ...</span>
