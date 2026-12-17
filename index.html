@@ -870,9 +870,6 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
     <div class="sb-sec">التحرير</div>
     <button class="nav-btn active" data-panel="home"><i class="fa-solid fa-house"></i> الرئيسية</button>
     <button class="nav-btn" data-panel="editor"><i class="fa-solid fa-microphone-lines"></i> من المادة الخام إلى النشر</button>
-    <button class="nav-btn" data-panel="article"><i class="fa-solid fa-newspaper"></i> المقال الإخباري</button>
-    <button class="nav-btn" data-panel="flash"><i class="fa-solid fa-bolt"></i> فلاش ديوان FM</button>
-    <button class="nav-btn" data-panel="headlines"><i class="fa-solid fa-heading"></i> عناوين احترافية</button>
     <div class="sb-div"></div>
     <div class="sb-sec">الأدوات</div>
     <button class="nav-btn" data-panel="tools"><i class="fa-solid fa-calendar-day"></i> تاريخ / رياضة</button>
@@ -927,36 +924,12 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
          <i class="fa-solid fa-pen-nib"></i>
         </div>
         <div>
-         <div class="tool-name">داسك الاخبار</div>
-         <div class="tool-desc">تحرير + صياغة + SEO</div>
+         <div class="tool-name">من المادة الخام إلى النشر</div>
+         <div class="tool-desc">تفريغ · مقال · عناوين · فلاش</div>
         </div>
        </div>
-       <div class="tool-btn" onclick="nav('article')">
-        <div class="tool-icon ic-blue">
-         <i class="fa-solid fa-newspaper"></i>
-        </div>
-        <div>
-         <div class="tool-name">المقال الإخباري</div>
-         <div class="tool-desc">إعادة صياغة احترافية</div>
-        </div>
        </div>
-       <div class="tool-btn" onclick="nav('flash')">
-        <div class="tool-icon ic-red">
-         <i class="fa-solid fa-bolt"></i>
-        </div>
-        <div>
-         <div class="tool-name">فلاش ديوان FM</div>
-         <div class="tool-desc">جاهز للإلقاء</div>
-        </div>
        </div>
-       <div class="tool-btn" onclick="nav('headlines')">
-        <div class="tool-icon ic-purple">
-         <i class="fa-solid fa-heading"></i>
-        </div>
-        <div>
-         <div class="tool-name">عناوين احترافية</div>
-         <div class="tool-desc">12 عنواناً</div>
-        </div>
        </div>
        <div class="tool-btn" onclick="nav('tools')">
         <div class="tool-icon ic-amber">
@@ -1019,7 +992,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
     <section id="panel-editor" class="panel">
      <div class="card">
       <div class="card-title">
-       <i class="fa-solid fa-microphone-lines"></i> تفريغ وتحرير
+       <i class="fa-solid fa-microphone-lines"></i> من المادة الخام إلى النشر
       </div>
       <div class="card-sub">نافذة واحدة: أدخل التسجيل أو النص، ثم اختر بالزر ما تريد: تفريغ، مقال وعناوين، عناوين فقط، أو فلاش</div>
       <label>النص المراد تفريغه وتحريره</label> <textarea id="editor-input" placeholder="الصق هنا النص الحرفي أو أرفق ملفاً صوتياً / مرئياً للتفريغ التلقائي..."></textarea> <!-- منطقة المرفقات الصوتية/المرئية -->
@@ -1501,7 +1474,7 @@ body.day-mode .logo-txt { -webkit-text-fill-color: var(--g3); }
   <nav class="bottom-nav">
    <button class="bn-btn active" data-panel="home"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
    <button class="bn-btn" data-panel="editor"><i class="fa-solid fa-pen-nib"></i><span>المحرر</span></button>
-   <button class="bn-btn" data-panel="flash"><i class="fa-solid fa-bolt"></i><span>فلاش</span></button>
+   <button class="bn-btn" data-panel="radar"><i class="fa-solid fa-satellite-dish"></i><span>الرادار</span></button>
    <button class="bn-btn" data-panel="archive"><i class="fa-solid fa-clock-rotate-left"></i><span>الأرشيف</span></button>
    <button class="bn-btn" id="bn-more" onclick="toggleMoreMenu()"><i class="fa-solid fa-grip"></i><span>المزيد</span></button>
   </nav>
@@ -2210,44 +2183,11 @@ async function callGemini(prompt, model) {
   const localCap = Number(window.DESK_APP?.localQuotaCap || 1500);
   if (S.req >= localCap) throw new Error(`تم بلوغ الحد المحلي الوقائي (${localCap} طلباً). تحقق من حصة Google الفعلية.`);
   const mdl = normalizeGeminiModel(model || window._geminiWorkingModel || DEFAULT_FREE_MODEL);
-  const isGemini3 = mdl.includes('gemini-3.');
-  const genConfig = isGemini3
-    ? { maxOutputTokens: 8192 }
-    : { temperature: 0.7, maxOutputTokens: 8192, topP: 0.9 };
+  const genConfig = { maxOutputTokens: 8192 };
   const r = await fetchGemini(geminiUrl(mdl), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: `الدور:
-محرر أخبار رئيسي (Senior News Editor) يطبق معايير وكالة تونس إفريقيا للأنباء "وات" وإذاعة "ديوان أف أم".
-
-المخرجات الإلزامية (بالترتيب الصارم):
-السطر الأول حصراً: تحرير مقال جديد (حمدي).
-5 عناوين مقترحة: تقريرية، دقيقة، خالية من الإثارة.
-النص الإخباري المهيكل.
-(يُمنع توليد أي نص إضافي قبل أو بعد هذه المخرجات).
-
-1. هندسة الاستهلال — قاعدة صارمة:
-البدء حصراً بأفعال من هذه القائمة المسموح بها فقط: أعلنت / أكّدت / أفادت / أوضحت / كشفت / نفت / أقرّت / طالبت / دعت / أصدرت / رصدت / حذّرت / أشارت.
-يُمنع منعاً باتاً استخدام: عقدت / انعقدت / استقبل / خصصت / قرر / أجرى / نظمت / احتضنت / شهدت / تواصلت / التأمت / اجتمعت.
-يُمنع المبني للمجهول في بداية الخبر.
-الإجابة المباشرة على: ماذا، متى، أين، لماذا — في 30-40 كلمة.
-
-2. بروتوكول المصدر — الفقرة الثانية حصراً:
-الصياغة الإلزامية: وأوضحت [الجهة]، وفق بلاغ صادر عنها، أن...
-
-3. الأشهر: جانفي · فيفري · مارس · أفريل · ماي · جوان · جويلية · أوت · سبتمبر · أكتوبر · نوفمبر · ديسمبر.
-
-4. العملات الأجنبية: أضف مقابلها بالدينار التونسي بين قوسين.
-
-5. الهرم المقلوب: قرار رئيسي (ف1) → مصدر + وثيقة (ف2) → تفاصيل وأرقام (ف3) → سياق (ف4).
-
-6. كل فقرة: جملة إلى 3 جمل كحد أقصى — 20 كلمة للجملة.
-ربط أفكار الفقرة بالحال الوصفي: مشيراً / مضيفاً / مؤكداً / لافتاً / نافياً / مطالباً / داعياً.
-
-7. الممنوعات المطلقة: تم / صودق / أُقر / انعقد / عقدت / استقبل / خصّصت / نظّمت / احتضنت / الجدير بالذكر / تجدر الإشارة / يسعى جاهداً / في إطار / في سياق / وهو إنجاز / مما يؤكد.`}]
-      },
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: genConfig
     })
@@ -2262,9 +2202,8 @@ async function callGemini(prompt, model) {
 function shouldTryFallback(error, requestedModel) {
   const status = Number(error?.geminiStatus || 0);
   const message = String(error?.message || error || '');
-  const transient = Boolean(error?.transient) || [408, 429, 500, 502, 503, 504].includes(status);
-  const unavailable = [400, 403, 404].includes(status) && /billing|paid|payment|permission|model|quota|صلاحية|فوترة|موديل|حصة/i.test(message);
-  return transient || unavailable || /high demand|temporarily|rate limit|resource_exhausted|not available|unsupported|quota|ازدحام|ضغط|فوترة|صلاحية/i.test(message);
+  if (status === 401 || /أدخل مفتاح|الحد المحلي الوقائي/.test(message)) return false;
+  return true;
 }
 
 function fallbackModels(requested) {
@@ -2298,7 +2237,7 @@ async function callGeminiPartsWithFallback(parts, model) {
     const r = await fetchGemini(geminiUrl(mdl), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: mdl.includes('gemini-3.') ? { maxOutputTokens: 8192 } : { temperature: 0.7, maxOutputTokens: 8192, topP: 0.9 } })
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: 8192 } })
     });
     const response = await readGeminiResponse(r);
     S.req++; storageSet('db12_req', S.req); updateQuota();
@@ -3688,7 +3627,7 @@ async function parseGeminiErrorResponse(r) {
 async function geminiHealthCheck() {
   if (!S.key) { openSettings(); throw new Error('أدخل مفتاح Gemini API'); }
   const selected = normalizeGeminiModel(document.getElementById('editor-model')?.value || window._geminiWorkingModel || DEFAULT_FREE_MODEL);
-  const models = [selected];
+  const models = [selected, ...GEMINI_FREE_MODELS.filter(model => model !== selected)];
   const results = [];
   for (const mdl of models) {
     try {
@@ -3697,7 +3636,7 @@ async function geminiHealthCheck() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: 'قل: اختبار ناجح' }] }],
-          generationConfig: mdl.includes('gemini-3.') ? { maxOutputTokens: 64 } : { temperature: 0.1, maxOutputTokens: 64 }
+          generationConfig: { maxOutputTokens: 64 }
         })
       });
       if (r.ok) {
@@ -3753,6 +3692,7 @@ async function runGeminiDiagnostic() {
 
 // ── NAV ──
 function nav(id) {
+  if (['article','flash','headlines'].includes(id)) id = 'editor';
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn, .bn-btn').forEach(b => b.classList.remove('active'));
   const p = document.getElementById('panel-' + id);
@@ -4149,7 +4089,7 @@ const APP = window.DESK_APP;
 
 function setDefaultModels() {
   document.querySelectorAll('select[id$="-model"]').forEach(sel => {
-    const flash = Array.from(sel.options).find(o => o.value === 'gemini-3.6-flash');
+    const flash = Array.from(sel.options).find(o => o.value === DEFAULT_FREE_MODEL);
     if (flash) flash.selected = true;
   });
 }
